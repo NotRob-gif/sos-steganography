@@ -7,19 +7,10 @@
 #include <vector>
 #include <stdexcept>
 #include "cdp_core.h"
-#include "cdp_celestial.h"
 
-// ============================================================
-// CSPICE SETUP
-// ============================================================
-//
-// CSPICE is written in C.
-// extern "C" allows our C++ program to call CSPICE functions.
-//
-extern "C"
-{
-#include "SpiceUsr.h"
-}
+// All CSPICE calls go through cdp_celestial, which turns SPICE
+// errors into C++ exceptions.
+#include "cdp_celestial.h"
 
 
 // ============================================================
@@ -175,11 +166,15 @@ int main()
         // LOAD NASA/JPL SPICE KERNELS
         // ====================================================
 
-        furnsh_c(
+        // Report SPICE errors as C++ exceptions instead of
+        // stopping the program.
+        cdp::initSpiceErrors();
+
+        cdp::loadKernel(
             "kernels/naif0012.tls"
         );
 
-        furnsh_c(
+        cdp::loadKernel(
             "kernels/de440.bsp"
         );
 
@@ -188,12 +183,10 @@ int main()
         // SET DATE/TIME
         // ====================================================
 
-        SpiceDouble et;
-
-        str2et_c(
-            "2026 SEP 12 12:00:00 UTC",
-            &et
-        );
+        double et =
+            cdp::utcToEt(
+                "2026 SEP 12 12:00:00 UTC"
+            );
 
 
         // ====================================================
@@ -207,14 +200,14 @@ int main()
             "JUPITER BARYCENTER";
 
 
-        SpiceDouble distance1 =
+        double distance1 =
             cdp::getPlanetDistance(
                 planet1,
                 et
             );
 
 
-        SpiceDouble distance2 =
+        double distance2 =
             cdp::getPlanetDistance(
                 planet2,
                 et
@@ -493,7 +486,7 @@ int main()
         // CLEAN UP CSPICE
         // ====================================================
 
-        kclear_c();
+        cdp::unloadAllKernels();
     }
 
     catch (const std::exception& error)
@@ -503,7 +496,7 @@ int main()
             << error.what()
             << "\n";
 
-        kclear_c();
+        cdp::unloadAllKernels();
 
         return 1;
     }

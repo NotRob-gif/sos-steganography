@@ -17,12 +17,10 @@
 #include <limits>
 #include <ctime>
 #include "../cdp_core.h"
-#include "../cdp_celestial.h"
 
-extern "C"
-{
-#include "SpiceUsr.h"
-}
+// All CSPICE calls go through cdp_celestial, which turns SPICE
+// errors into C++ exceptions.
+#include "../cdp_celestial.h"
 
 namespace fs = std::filesystem;
 
@@ -1962,12 +1960,16 @@ int main()
         // LOAD CSPICE KERNELS
         // ----------------------------------------------------
 
-        furnsh_c(
-            leapsecondsKernel.string().c_str()
+        // Report SPICE errors as C++ exceptions instead of
+        // stopping the program.
+        cdp::initSpiceErrors();
+
+        cdp::loadKernel(
+            leapsecondsKernel.string()
         );
 
-        furnsh_c(
-            ephemerisKernel.string().c_str()
+        cdp::loadKernel(
+            ephemerisKernel.string()
         );
 
         // ----------------------------------------------------
@@ -2192,12 +2194,10 @@ int main()
                         usedTimes
                     );
 
-                SpiceDouble et;
-
-                str2et_c(
-                    result.utcTime.c_str(),
-                    &et
-                );
+                const double et =
+                    cdp::utcToEt(
+                        result.utcTime
+                    );
 
                 // --------------------------------------------
                 // ROTATING PLANET PAIR
@@ -2550,7 +2550,7 @@ int main()
         // CLEAN UP CSPICE
         // ----------------------------------------------------
 
-        kclear_c();
+        cdp::unloadAllKernels();
 
         if (
             decodePasses !=
@@ -2571,7 +2571,7 @@ int main()
             << error.what()
             << "\n";
 
-        kclear_c();
+        cdp::unloadAllKernels();
 
         return 1;
     }

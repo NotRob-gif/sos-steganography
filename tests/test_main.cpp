@@ -36,18 +36,21 @@
 static int g_checks = 0;
 static int g_failures = 0;
 
+// Count one check and print it if it failed. Also used by the
+// CSPICE tests in test_spice.cpp.
+void recordCheck(bool passed, int line, const char* text)
+{
+    ++g_checks;
+
+    if (!passed)
+    {
+        ++g_failures;
+        std::cout << "  FAIL line " << line << ": " << text << "\n";
+    }
+}
+
 // CHECK(condition): count a check, print the line if it fails.
-#define CHECK(condition)                                         \
-    do                                                           \
-    {                                                            \
-        ++g_checks;                                              \
-        if (!(condition))                                        \
-        {                                                        \
-            ++g_failures;                                        \
-            std::cout << "  FAIL line " << __LINE__              \
-                      << ": " #condition "\n";                   \
-        }                                                        \
-    } while (false)
+#define CHECK(condition) recordCheck((condition), __LINE__, #condition)
 
 // CHECK_THROWS(statement): the statement must throw an exception.
 #define CHECK_THROWS(statement)                                  \
@@ -67,7 +70,7 @@ static int g_failures = 0;
 
 
 // Run one named test function and report its result.
-static void runTest(const char* name, const std::function<void()>& test)
+void runTest(const char* name, const std::function<void()>& test)
 {
     const int failuresBefore = g_failures;
 
@@ -348,6 +351,13 @@ static void testCapacityAndWrongSeed()
 }
 
 
+// The CSPICE tests (test_spice.cpp) are only compiled into the
+// Visual Studio project, which links CSPICE.
+#ifdef CDP_WITH_SPICE
+void runSpiceTests();
+#endif
+
+
 // ============================================================
 // MAIN
 // ============================================================
@@ -369,6 +379,12 @@ int main()
     runTest("encoding keeps positions, case and other bytes", testEncodeProperties);
     runTest("LF and CRLF covers decode identically", testLineEndingsDoNotMatter);
     runTest("capacity limit and wrong seed", testCapacityAndWrongSeed);
+
+#ifdef CDP_WITH_SPICE
+    runSpiceTests();
+#else
+    std::cout << "SKIP  CSPICE tests (not built in; the Visual Studio project includes them)\n";
+#endif
 
     std::cout
         << "\n"

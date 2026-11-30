@@ -19,8 +19,8 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M2, tests and robustness (next)
-- **Branch:** `main`
+- **Milestone:** M2, tests and robustness (in progress)
+- **Branch:** `m2-robustness`
 - **Last tag:** `v2.0`
 
 ## Milestones
@@ -45,7 +45,13 @@ Working rules:
 - [ ] CI on GCC/Clang: runs after the owner pushes `main`.
 
 ### M2: tests and robustness (#3, #9, #10, #11, README items). Branch `m2-robustness`, tag `v2.1`
-Not started.
+- [x] CSPICE errors become C++ exceptions (`cdp::initSpiceErrors`, `loadKernel`, `utcToEt`, `getPlanetDistance`, `unloadAllKernels`); Main and the toolkit no longer call CSPICE directly. CSPICE integration tests (`tests/test_spice.cpp`) run in the VS project only; 6/6 pass.
+- [ ] Near-miss wrong seeds with bit-error rate and seed-collision reporting.
+- [ ] Failures recorded as ERROR rows instead of aborting; nonzero exit code on any failure.
+- [ ] Phase 1 compares two encodings made in the same run.
+- [ ] Command-line arguments (`cdp_cli.h`) for Main and the toolkit.
+- [ ] Rename `secret.txt` to `sample_message.txt`; README and toolkit README updates.
+- [ ] Rerun results, forced-failure check, pre-merge verification.
 
 ### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1`
 Not started.
