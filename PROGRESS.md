@@ -19,9 +19,9 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M3, Phase 3 CDP-Detector v0.1 (in progress)
-- **Branch:** `m3-detector`
-- **Last tag:** `v2.1`
+- **Milestone:** M4, Phase 4 encryption (next)
+- **Branch:** `main`
+- **Last tag:** `phase3-v0.1`
 
 ## Milestones
 
@@ -54,13 +54,13 @@ Working rules:
 - [x] `results/phase2_v2_*` regenerated with near-miss and status columns (45 existing columns unchanged; 500/500 seeds recomputed); README near-miss table.
 - [x] Pre-merge verification: Debug/Release rebuilds with no new warnings; CDP-Tests 2145/2145 (incl. 6 CSPICE tests) in Debug and Release, CMake build passes; Phase 1 SUCCESS and option checks (custom run, --help, typo, unknown SPICE body); toolkit two runs byte-identical and identical to `results/phase2_v2_experiments.csv`, near misses all in range; forced failure gives 1 ERROR row of 101 and exit 1; clean tree.
 
-### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1`
+### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1` (done)
 - Blocker resolved (owner decision, 2026-11-30): the owner checked Gutenberg's terms. Never contact gutenberg.org; download only from an official third-party mirror (mirrors.xmission.com/gutenberg), one request at a time, >= 2 s apart; skip copyrighted / permission-posted books and use a replacement; keep ID, title, author and mirror URL.
 - [x] Dataset: `tools/build_gutenberg_dataset.py` (Python instead of the planned PowerShell: clearer cleaning/manifest code, same as the other tools). Mirror files have no Gutenberg header, so title/author and the copyright flag come from the mirror's GUTINDEX ("C" after the number = copyrighted); books whose front matter mentions copyright are also skipped to be safe. 120 covers from 43 books (33 train / 10 test, split by book), each cut at paragraph boundaries with >= 6,000 eligible letters; 5 candidates skipped (4 conservative copyright skips, 1 without markers). Quality gate PASS: median unique-sentence ratio 1.00 (synthetic 0.079); no Gutenberg references left. Frame capacity (>= 5,120 eligible): Gutenberg 120/120, synthetic 56/100. Offline rebuild is byte-identical. Covers total 12.4 MB (natural prose has fewer b/d/p/q letters than the synthetic text, so covers are ~103 KB).
 - [x] CDP-Detector project (`detector/`, no CSPICE): 7 features (b/d and p/q balance, q per 1000, q-not-u rate, eligible entropy, unknown-word rate, one-swap-fixable word rate), class-balanced logistic regression (full-batch gradient descent from zero weights, deterministic), threshold at <= 1% FPR on TRAIN clean, ROC AUC, Wilson intervals, model save/load, `--score FILE`. TRAIN covers use a leave-one-book-out vocabulary so clean training text is not artificially free of unknown words. Unit tests in CDP-Tests (also in CMake). Added `cdp::encodeBits` (header-less embedding) for the 640-byte frame config.
 - [x] Experiments and `results/phase3_*` (seed 31415; two full passes byte-identical). Full detector: 100% detection for every payload size and type (16 B to capacity, plus 640-byte frame), 0/29 clean test covers flagged (95% CI 0-11.7%), AUC 1.000; `q_not_u_rate` dominates (weight 7.38). Added an `--exclude` ablation option (beyond the plan, to answer "is it only q?"): without q-not-u and swap-fix, <= 64 B is mostly undetected (3-10%), 128 B ~35-39%, >= 256 B and frame_640 still 100%. Synthetic set inflates detectability (128 B: 100% vs 39%). Plaintext vs random payloads: no meaningful difference. Summary in `results/phase3_summary.md`.
 - [x] README Phase 3 section (status, results table, findings, limitations, repository structure).
-- [ ] Pre-merge verification.
+- [x] Pre-merge verification: builds clean; CDP-Tests 2177/2177 (Debug, Release; CMake 2168 without CSPICE tests); Phase 1 and options; toolkit x2 identical to committed v2 results; forced failure; detector reproduces all 15 `results/phase3_*` files; offline dataset rebuild changes nothing and passes the quality gate; `--score` smoke test; clean tree.
 
 ### M4: Phase 4 encryption (#6). Branch `m4-encryption`, tag `phase4-v1`
 Not started.
