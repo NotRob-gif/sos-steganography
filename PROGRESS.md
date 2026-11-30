@@ -19,9 +19,9 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M1, portable algorithm v2 (in progress)
-- **Branch:** `m1-portable-v2`
-- **Last tag:** `phase2-v1`
+- **Milestone:** M2, tests and robustness (next)
+- **Branch:** `main`
+- **Last tag:** `v2.0`
 
 ## Milestones
 
@@ -30,7 +30,7 @@ Working rules:
 - [x] Verified on `main`: Release and Debug builds pass, Phase 1 output identical to baseline, toolkit run (seed `2672600482584227309`) identical to baseline and to `results/phase2_500_experiments.csv` (all columns except `runtime_ms`, plus all 1,000 message and encoded files).
 - [x] Tagged `phase2-v1` on the merge commit.
 
-### M1: portable algorithm v2 (#1, #2, #5, #14, #15). Branch `m1-portable-v2`, tag `v2.0`
+### M1: portable algorithm v2 (#1, #2, #5, #14, #15). Branch `m1-portable-v2`, tag `v2.0` (done)
 - [x] Bounded draw `uniformBelow` (threshold `(0 - n) % n`) and Fisher-Yates shuffle replace `std::shuffle` and `uniform_int_distribution`.
 - [x] Integer seed derivation: `llround` km + SplitMix64.
 - [x] Toolkit session generation uses `uniformBelow`.
@@ -41,6 +41,8 @@ Working rules:
 - [x] Rerun Phase 2 as `results/phase2_v2_*` (500/500 on all three checks; two runs byte-identical; all 500 seeds recomputed from the CSV by `tools/verify_phase2_seeds.py`).
 - [x] Regenerate `encoded_cover_msg1/2.txt` with v2 (seeds 6548499954817075681 and 2565363011890479196; both byte-identical to the Python reference; 2,081 / 90,346 characters differ = 2.3034%).
 - [x] README "Algorithm Versions" section (also fixed the 55.98% and "1,404.08000" figures from the M2 list, via the v1/v2 table).
+- [x] Pre-merge verification: Debug and Release rebuilds with no new warnings; CDP-Tests 2110/2110 (MSBuild Debug, Release, and CMake); Phase 1 SUCCESS (2.3034%); toolkit 500/500 on all checks, two runs byte-identical and identical to `results/phase2_v2_experiments.csv`; 500/500 seeds recomputed; clean tree.
+- [ ] CI on GCC/Clang: runs after the owner pushes `main`.
 
 ### M2: tests and robustness (#3, #9, #10, #11, README items). Branch `m2-robustness`, tag `v2.1`
 Not started.
