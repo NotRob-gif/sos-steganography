@@ -50,18 +50,19 @@ I then replaced the placement algorithm with a portable version 2 (integer seed 
 
 ### Phase 3 - Detection and Steganalysis
 
-**Status:** Next
+**Status:** Complete (CDP-Detector v0.1)
 
-The next step is to build a defensive CDP detector and measure whether CDP-modified text can be distinguished from clean text.
+I built a defensive detector (`detector/`) and a non-templated cover set of 120 public-domain book excerpts (43 books, split into training and test books).
 
-Planned work includes:
+Results on held-out books:
 
-- testing b/d and p/q balance
-- measuring unusual q frequency
-- measuring eligible-character entropy
-- checking malformed-word and substitution patterns
-- adding naturally written control texts
-- measuring false-positive and false-negative rates
+- every encoded cover was detected, even with a 16-byte payload that changes 0.08% of the text
+- 0 of 29 clean held-out covers were flagged (95% confidence interval 0–11.7%: too few clean texts to confirm a 1% rate)
+- the strongest clue is a **q not followed by u**, which CDP creates whenever it turns *p* into *q*
+- without that clue and the dictionary clue, payloads of 64 bytes or less mostly go unnoticed, but payloads of 256 bytes or more, including the planned 640-byte Phase 4 frame, are still detected every time
+- plaintext and random (encrypted-like) payloads are equally detectable
+
+See [Phase 3 Results](#phase-3-results) and `results/phase3_summary.md`.
 
 ### Phase 4 - Authenticated Encryption
 
@@ -489,6 +490,43 @@ Rounding to whole kilometres makes a platform difference very unlikely to change
 
 Tag `phase2-v1` preserves the v1 code exactly as it produced `results/phase2_500_*`.
 
+## Phase 3 Results
+
+**Detector.** CDP-Detector v0.1 computes seven features per text:
+
+- b/d balance
+- p/q balance
+- q per 1,000 letters
+- share of q's not followed by u
+- entropy of the b/d/p/q mix
+- unknown-word rate
+- the rate of unknown words that one b↔d or p↔q swap turns into real words
+
+A class-balanced logistic regression combines them. Its threshold flags at most 1% of clean *training* covers, and every number below comes from *test* books the detector never saw.
+
+**Dataset.** 120 excerpts from 43 public-domain Project Gutenberg books (novels, philosophy, economics, history, travel, memoir), downloaded from a Gutenberg mirror with Gutenberg's license text and all references to Gutenberg removed. Books flagged as copyrighted, or whose front matter mentions copyright, were skipped. Each excerpt holds at least 6,000 b/d/p/q letters, so all 120 can carry the 640-byte Phase 4 frame. The median unique-sentence ratio is 1.00, against 0.079 for the synthetic Phase 2 set. Details: `dataset/gutenberg-manifest.csv`, `dataset/gutenberg-candidates.csv`, `tools/build_gutenberg_dataset.py`.
+
+| Payload (random bytes) | Letters changed (% of text) | Full detector | Without q-not-u and swap features | Letter balances + entropy only |
+|---|---|---|---|---|
+| 16 B | 81 (0.08%) | 100% | 3.4% | 3.4% |
+| 64 B | 273 (0.27%) | 100% | 10.3% | 17.2% |
+| 128 B | 532 (0.52%) | 100% | 39.1% | 43.7% |
+| 256 B | 1,040 (1.01%) | 100% | 100% | 100% |
+| 640 B frame (Phase 4 shape) | 2,563 (2.50%) | 100% | 100% | 100% |
+| Clean covers flagged (of 29) | | 0 | 0 | 1 |
+
+Plaintext payloads give the same picture (within a few percent at every size).
+
+**What I learned from it:**
+
+1. **The p→q direction gives CDP away.** In English a *q* is almost always followed by *u*. Clean test covers have a median of 0% lone q's; a 16-byte payload creates about 14 of them. That single feature separates clean from encoded perfectly.
+2. **Large payloads are detectable even without that clue.** At 256 bytes and above, the shift in b/d and p/q balance alone is enough. Phase 4's fixed 640-byte frame changes about 2,560 letters per cover and will be detected regardless of encryption.
+3. **Encryption does not hide the channel.** Random (encrypted-like) and plaintext payloads change almost exactly the same number of letters and are equally detectable. Encryption protects *what* is said, not *that* something was hidden.
+4. **Synthetic, repetitive covers overstate detectability.** With the strong features removed, a 128-byte payload is detected 100% of the time in the synthetic set but only 39% of the time in real books.
+5. **Honest uncertainty.** With only 29 clean test covers, "0 false positives" means a true false-positive rate somewhere between 0% and 11.7% (95% confidence).
+
+Full tables, ablations, learned weights and reproduction commands: `results/phase3_summary.md`. Results files: `results/phase3_*`.
+
 ## Current Research Limitations
 
 **Public Astronomical Data**
@@ -497,15 +535,11 @@ Planetary values are reproducible and should not be treated as secret cryptograp
 
 **Synthetic Dataset**
 
-The current 100-cover Phase 2 dataset is synthetic.
-
-Future testing should include more naturally written controls, including public-domain, openly licensed, or original human-written text.
+The 100-cover Phase 2 dataset is synthetic and highly repetitive (median unique-sentence ratio 0.079). Phase 3 therefore uses 120 public-domain book excerpts as the main dataset, and shows that the synthetic set makes detection look easier than it is.
 
 **Visible Letter Substitutions**
 
-The current direct substitutions can create spelling errors, letter-confusion patterns, and malformed words.
-
-Those changes are intentional within the CDP concept, but whether they provide useful plausible deniability still needs to be measured.
+The direct substitutions create spelling errors and letter patterns that ordinary writing rarely contains, especially a *q* without a *u*. Phase 3 measured this: a simple statistical detector finds every encoded cover, even with a 16-byte payload. The substitutions do not provide plausible deniability against automated analysis.
 
 **Limited Carrier Alphabet**
 
@@ -585,8 +619,15 @@ If confidentiality is added, the plan is to use established encryption rather th
 │       ├── make_golden.py      (independent Python reference)
 │       └── cover_small.txt
 │
+├── detector/
+│   ├── CDP-Detector.vcxproj
+│   ├── Main.cpp                (Phase 3 experiments, --score)
+│   ├── cdp_detector.h
+│   └── cdp_detector.cpp        (features, logistic regression, metrics)
+│
 ├── tools/
-│   └── verify_phase2_seeds.py
+│   ├── verify_phase2_seeds.py
+│   └── build_gutenberg_dataset.py
 │
 ├── .github/workflows/
 │   └── tests.yml
@@ -595,11 +636,17 @@ If confidentiality is added, the plan is to use established encryption rather th
 │   ├── phase2_500_experiments.csv
 │   ├── phase2_500_summary.txt
 │   ├── phase2_v2_experiments.csv
-│   └── phase2_v2_summary.txt
+│   ├── phase2_v2_summary.txt
+│   ├── phase3_summary.md
+│   └── phase3_* (metrics, models and test-sample scores)
 │
 └── dataset/
-    └── synthetic-covers/
-        └── 100 synthetic cover text files
+    ├── synthetic-covers/
+    │   └── 100 synthetic cover text files
+    ├── gutenberg-covers/
+    │   └── 120 public-domain book excerpts
+    ├── gutenberg-manifest.csv
+    └── gutenberg-candidates.csv
 ```
 
 The CDP algorithm itself (celestial seed, eligible positions, embedding and extraction) lives in `cdp_core.h` / `cdp_core.cpp`; the CSPICE distance call lives in `cdp_celestial.h` / `cdp_celestial.cpp`. Both the Phase 1 program (`Main.cpp`) and the Phase 2 toolkit (`testing-toolkit/Main.cpp`) use this one shared copy, so the Phase 2 results test the same code that Phase 1 runs.
@@ -672,22 +719,6 @@ One of the biggest lessons has been that something can be technically interestin
 The testing phase also reinforced that measuring weaknesses is just as important as demonstrating that the program works.
 
 ## Next Steps
-
-### Phase 3 - Detection and Steganalysis
-
-The immediate next phase is to build CDP Detector v0.1 and establish a detection baseline.
-
-Planned work includes:
-
-- compare original covers against encoded samples
-- add naturally written control texts
-- measure false-positive and false-negative rates
-- test b/d and p/q balance features
-- measure unusual q frequency
-- measure eligible-character entropy
-- detect malformed-word and substitution patterns
-- compare results across different writing styles
-- test cross-platform reproducibility
 
 ### Phase 4 - Authenticated Encryption
 
