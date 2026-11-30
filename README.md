@@ -109,15 +109,26 @@ On Windows:
 2. Run `setup_dependencies.bat`.
 3. Wait for CSPICE and the required SPICE kernels to download.
 4. Open `CDP-Experiment.slnx` in Visual Studio.
-5. Build the project using the x64 configuration.
-6. Run the program.
+5. Build the solution using the x64 configuration.
+6. Run `CDP-Tests` to check the build, then `CDP-Experiment` (Phase 1) or `CDP-Toolkit` (Phase 2).
 
-The setup script downloads the required CSPICE files and these SPICE kernels:
+The setup script downloads the required CSPICE files and these SPICE kernels, and checks each one against a pinned SHA-256 hash:
 
 - `naif0012.tls`
 - `de440.bsp`
 
 These downloaded dependencies are ignored by Git.
+
+From a terminal in the repository root (after building Release x64):
+
+```
+x64\Release\CDP-Tests.exe
+x64\Release\CDP-Experiment.exe
+x64\Release\CDP-Experiment.exe --message-num 5 --compare-with 6
+x64\Release\CDP-Toolkit.exe --project . --runs 5 --seed 2672600482584227309
+```
+
+Every program accepts `--help`. With no options, `CDP-Experiment` reproduces the original Phase 1 run and `CDP-Toolkit` asks for each setting. Each program exits with code 0 only if every check passed.
 
 ## How Phase 1 Works
 
@@ -347,7 +358,7 @@ Recovered message = original hidden message
 
 **2. Deterministic Repeatability**
 
-The exact same experiment is encoded again.
+The exact same experiment is encoded again in the same run.
 
 Expected result:
 
@@ -355,15 +366,33 @@ Expected result:
 Same inputs = same encoded output
 ```
 
-**3. Wrong-Seed Negative Control**
+This in-process check catches accidental state or randomness inside one run. Reproducibility across runs and machines is checked separately: two toolkit runs with the same master seed must be byte-identical, `tools/verify_phase2_seeds.py` recomputes every seed from the CSV, and CDP-Tests compares the core against independent golden vectors.
 
-The toolkit intentionally attempts to recover the message using an incorrect seed.
+**3. Near-Miss Wrong-Seed Negative Controls**
+
+The first version of this control decoded with a seed that had many bits flipped and counted any error as a pass. A random 32-bit length header almost never fits the cover, so that check could not realistically fail.
+
+Each experiment now tries five seeds that are *almost* right:
+
+| Near miss | Changed input |
+|---|---|
+| `msgnum_plus1`, `msgnum_minus1` | messageNum ± 1 |
+| `time_plus1s`, `time_minus1s` | the date ± 1 second |
+| `planets_swapped` | planet 1 and planet 2 swapped |
+
+For each one the toolkit records:
+
+- **seed collision**: whether the near miss produced exactly the real seed. Distances are rounded to whole kilometres, so one second earlier or later can give the same rounded values. A collision decodes the message by construction; it is counted and reported separately, not as a failure.
+- **bit-error rate (BER)**: the share of message bits that differ when the same number of bits is read with the near-miss seed. If the placement hides the message well, this should be close to 50%. The check range is 40–60%.
+- **decode outcome**: `header_rejected`, `wrong_message` or `recovered`.
 
 Expected result:
 
 ```
-Wrong seed should not recover the original message
+No non-colliding near miss recovers the message, and every BER is between 40% and 60%
 ```
+
+Experiments that throw an error (for example a cover that is too small) are recorded as `status=ERROR` rows with the error message instead of stopping the session, and the toolkit's exit code is 1 if any experiment errored or failed a check.
 
 These checks verify implementation behavior. They do not prove cryptographic security.
 
@@ -375,7 +404,7 @@ Both runs used 100 synthetic covers × 5 runs = 500 experiments with master seed
 |---|---|---|
 | Correct-seed decode passes | 500 / 500 | 500 / 500 |
 | Repeatability passes | 500 / 500 | 500 / 500 |
-| Wrong-seed rejection passes | 500 / 500 | 500 / 500 |
+| Wrong-seed rejection passes | 500 / 500 (old bit-flip control) | 500 / 500 (near-miss controls) |
 | Mean cover modification | 2.2047% | 2.2011% |
 | Median cover modification | 2.1763% | 2.2051% |
 | Mean eligible-position change | 27.98% | 27.92% |
@@ -384,6 +413,20 @@ Both runs used 100 synthetic covers × 5 runs = 500 experiments with master seed
 | Mean runtime per experiment | 12.3 ms* | 2.39 ms |
 
 \* The published v1 run was timed in a different environment. Re-running v1 on the same machine as v2 gives 2.30 ms, so v2's portable shuffle costs about 0.1 ms per experiment.
+
+**Near-miss negative controls (v2 run)**
+
+| Near miss | Tested | Seed collisions | BER mean | BER min–max | Outside 40–60% | Message recovered |
+|---|---|---|---|---|---|---|
+| messageNum + 1 | 500 | 0 | 49.79% | 46.70–52.73% | 0 | 0 |
+| messageNum − 1 | 500 | 0 | 49.84% | 47.11–52.77% | 0 | 0 |
+| date + 1 s | 500 | 0 | 49.84% | 46.71–53.64% | 0 | 0 |
+| date − 1 s | 500 | 1 (0.2%) | 49.85% | 47.15–53.32% | 0 | 0 |
+| planets swapped | 500 | 0 | 49.91% | 47.12–53.09% | 0 | 0 |
+
+Every near miss that did not collide read back about half of the message bits wrong, which is what an unrelated placement order should give, and none recovered the message.
+
+The single collision (run 154, Mercury and Jupiter barycenters on 2033 AUG 26 02:47:47 UTC) shows a real property of the design: the seed only changes when one of the rounded whole-kilometre distances changes, so two moments a second apart can share a seed when both distances move by less than the remaining distance to the next rounding boundary. Collisions were rare here because most planets' distance from Earth changes by several kilometres per second, but the rate depends on the planet pair and the date.
 
 The saved results are stored under:
 
@@ -515,13 +558,14 @@ If confidentiality is added, the plan is to use established encryption rather th
 ├── cdp_core.cpp
 ├── cdp_celestial.h
 ├── cdp_celestial.cpp
+├── cdp_cli.h
 ├── Main.cpp
 ├── CDP-Experiment.slnx
 ├── CDP-Experiment.vcxproj
 ├── CDP-Experiment.vcxproj.filters
 ├── setup_dependencies.bat
 ├── setup_dependencies.ps1
-├── secret.txt
+├── sample_message.txt
 ├── cover.txt
 ├── encoded_cover_msg1.txt
 ├── encoded_cover_msg2.txt
@@ -535,6 +579,7 @@ If confidentiality is added, the plan is to use established encryption rather th
 │   ├── CDP-Tests.vcxproj
 │   ├── CMakeLists.txt
 │   ├── test_main.cpp
+│   ├── test_spice.cpp          (CSPICE tests, Visual Studio build only)
 │   ├── golden_vectors.inc      (generated)
 │   └── golden/
 │       ├── make_golden.py      (independent Python reference)

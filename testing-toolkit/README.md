@@ -34,10 +34,12 @@ Correct-seed recovery
 The encoded message is decoded using the correct seed and compared with the original hidden message.
 
 Deterministic repeatability
-The same experiment is encoded again to verify that identical inputs produce identical output.
+The same experiment is encoded again in the same run to verify that identical inputs produce identical output.
 
-Wrong-seed negative control
-The encoded text is decoded using a deliberately incorrect seed to verify that the original message is not recovered.
+Near-miss wrong-seed negative controls
+Five seeds that are almost right are tried: messageNum +1 and -1, the date +1 and -1 second, and the two planets swapped. For each, the toolkit records whether it collided with the real seed, the bit-error rate of the message bits (expected near 50%), and whether decoding rejected the header, returned a wrong message, or recovered the original. The check passes when no non-colliding near miss recovers the message.
+
+An experiment that throws an error (for example because its cover is too small) is recorded as a status=ERROR row with the error message, and the session continues. The exit code is 1 if any experiment errored or failed a check.
 
 Dataset
 
@@ -106,7 +108,19 @@ The CSPICE folders are intentionally not committed to Git and should be created 
 
 Running the Toolkit
 
-Run the program and enter the root folder of the CDP repository or working project when prompted.
+From the repository root, the toolkit can be run with command-line options:
+
+CDP-Toolkit.exe --project . --runs 5 --seed 2672600482584227309
+
+--project FOLDER   CDP folder with dataset/synthetic-covers and kernels/ (default .)
+--runs N           runs per cover, 1-20 (default 5)
+--seed N           master random seed; 0 = new random session (default 0)
+--out FOLDER       where session folders go (default <project>/toolkit_results)
+--help             list the options
+
+The command above reproduces the published Phase 2 v2 session (results/phase2_v2_*).
+
+Run it with no options to be asked for each setting instead. Enter the root folder of the CDP repository or working project when prompted.
 
 Example:
 
@@ -134,7 +148,7 @@ Master random seed [0 = create a new random session]
 
 Entering 0 creates a new random session.
 
-Entering a previously recorded master seed allows the toolkit to reproduce the same randomized test sequence, subject to the same environment and implementation.
+Entering a previously recorded master seed reproduces the same randomized test sequence. Since algorithm v2 the toolkit uses only its own portable random draws, so the sequence is designed to be the same on every compiler; it also depends on the pinned CSPICE version and kernel files.
 
 Output
 
@@ -170,11 +184,9 @@ UTC time
 
 planet pair
 
-planetary distances
+planetary distances (17 significant digits) and the same distances rounded to whole km
 
 celestial seed
-
-wrong seed
 
 cover size
 
@@ -206,11 +218,15 @@ deterministic-repeat result
 
 wrong-seed result
 
+for each of the five near misses (nm_msgnum_plus1, nm_msgnum_minus1, nm_time_plus1s, nm_time_minus1s, nm_planets_swapped): seed, collision, bit-error rate, decode outcome
+
 runtime
 
 generated message filename
 
 encoded filename
+
+status (OK or ERROR) and error message
 
 covers.csv
 
@@ -251,11 +267,15 @@ Mean runtime per experiment:      12.305642 ms
 
 A second 500-experiment verification run was also completed successfully after updating the toolkit to support the GitHub dataset path.
 
-The public repository keeps the first 500-run research dataset under:
+The public repository keeps the first 500-run research dataset (algorithm v1) and the algorithm v2 rerun, which also includes the near-miss controls:
 
 results/
-├── phase2_500_experiments.csv
-└── phase2_500_summary.txt
+├── phase2_500_experiments.csv   (v1)
+├── phase2_500_summary.txt
+├── phase2_v2_experiments.csv    (v2)
+└── phase2_v2_summary.txt
+
+See "Algorithm Versions" and "500-Experiment Results" in the main README for the comparison.
 
 Current Limitations
 

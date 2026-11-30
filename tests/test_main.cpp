@@ -14,6 +14,7 @@
 // The tiny CHECK macros below are the whole "test framework".
 //
 
+#include "../cdp_cli.h"
 #include "../cdp_core.h"
 #include "golden_vectors.inc"
 
@@ -36,18 +37,21 @@
 static int g_checks = 0;
 static int g_failures = 0;
 
+// Count one check and print it if it failed. Also used by the
+// CSPICE tests in test_spice.cpp.
+void recordCheck(bool passed, int line, const char* text)
+{
+    ++g_checks;
+
+    if (!passed)
+    {
+        ++g_failures;
+        std::cout << "  FAIL line " << line << ": " << text << "\n";
+    }
+}
+
 // CHECK(condition): count a check, print the line if it fails.
-#define CHECK(condition)                                         \
-    do                                                           \
-    {                                                            \
-        ++g_checks;                                              \
-        if (!(condition))                                        \
-        {                                                        \
-            ++g_failures;                                        \
-            std::cout << "  FAIL line " << __LINE__              \
-                      << ": " #condition "\n";                   \
-        }                                                        \
-    } while (false)
+#define CHECK(condition) recordCheck((condition), __LINE__, #condition)
 
 // CHECK_THROWS(statement): the statement must throw an exception.
 #define CHECK_THROWS(statement)                                  \
@@ -67,7 +71,7 @@ static int g_failures = 0;
 
 
 // Run one named test function and report its result.
-static void runTest(const char* name, const std::function<void()>& test)
+void runTest(const char* name, const std::function<void()>& test)
 {
     const int failuresBefore = g_failures;
 
@@ -323,6 +327,93 @@ static void testLineEndingsDoNotMatter()
     CHECK(cdp::decodeMessage(toCrlf(encodedLf), golden::ENCODE_SEED) == message);
 }
 
+static void testExtractBits()
+{
+    const std::string encoded = golden::COVER_SMALL_ENCODED;
+    const std::vector<int> expected = cdp::messageToBits(golden::ENCODE_MESSAGE);
+
+    // With the right seed, the raw bits are exactly the payload.
+    CHECK(cdp::extractBits(encoded, golden::ENCODE_SEED, expected.size()) == expected);
+
+    // With a different seed, a good share of the bits differ.
+    const std::vector<int> wrong =
+        cdp::extractBits(encoded, golden::ENCODE_SEED + 1, expected.size());
+
+    std::size_t differing = 0;
+
+    for (std::size_t i = 0; i < expected.size(); ++i)
+    {
+        if (wrong[i] != expected[i])
+        {
+            ++differing;
+        }
+    }
+
+    CHECK(differing > expected.size() / 5);
+
+    // Asking for more bits than there are positions throws.
+    CHECK_THROWS(cdp::extractBits(encoded, 1, 100000));
+}
+
+// ============================================================
+// TESTS: COMMAND-LINE PARSER (cdp_cli.h)
+// ============================================================
+
+static void testCliParser()
+{
+    const std::vector<std::string> allowed = { "date", "message-num", "planets" };
+
+    // Both forms, plus --help.
+    {
+        const char* argv[] = { "prog", "--message-num", "5", "--date=2026 SEP 12 12:00:00 UTC", "--help" };
+        const cdp::cli::Options o = cdp::cli::parse(5, argv, allowed);
+
+        CHECK(o.help);
+        CHECK(cdp::cli::getUint64(o, "message-num", 2) == 5);
+        CHECK(cdp::cli::getString(o, "date", "") == "2026 SEP 12 12:00:00 UTC");
+        CHECK(!cdp::cli::has(o, "planets"));
+        CHECK(cdp::cli::getString(o, "planets", "DEFAULT") == "DEFAULT");
+    }
+
+    // No arguments at all.
+    {
+        const char* argv[] = { "prog" };
+        const cdp::cli::Options o = cdp::cli::parse(1, argv, allowed);
+        CHECK(o.values.empty());
+        CHECK(!o.help);
+    }
+
+    // Errors: unknown option, missing value, repeated option, bare word.
+    {
+        const char* unknown[] = { "prog", "--mesage-num", "5" };
+        const char* missing[] = { "prog", "--date" };
+        const char* twice[] = { "prog", "--date", "a", "--date", "b" };
+        const char* bare[] = { "prog", "five" };
+        CHECK_THROWS(cdp::cli::parse(3, unknown, allowed));
+        CHECK_THROWS(cdp::cli::parse(2, missing, allowed));
+        CHECK_THROWS(cdp::cli::parse(5, twice, allowed));
+        CHECK_THROWS(cdp::cli::parse(2, bare, allowed));
+    }
+
+    // Numbers: full uint64 range, nothing else.
+    CHECK(cdp::cli::parseUint64("0", "n") == 0);
+    CHECK(cdp::cli::parseUint64("18446744073709551615", "n") == UINT64_MAX);
+    CHECK_THROWS(cdp::cli::parseUint64("18446744073709551616", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64("-1", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64("1.5", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64(" 7", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64("", "n"));
+
+    // Lists.
+    const std::vector<std::string> pair =
+        cdp::cli::splitList(" MARS BARYCENTER , JUPITER BARYCENTER ", ',');
+    CHECK(pair.size() == 2);
+    CHECK(pair[0] == "MARS BARYCENTER");
+    CHECK(pair[1] == "JUPITER BARYCENTER");
+    CHECK(cdp::cli::splitList("A,", ',').size() == 2);
+    CHECK(cdp::cli::splitList("A,", ',')[1].empty());
+}
+
 static void testCapacityAndWrongSeed()
 {
     const std::string cover = golden::COVER_SMALL;
@@ -348,6 +439,13 @@ static void testCapacityAndWrongSeed()
 }
 
 
+// The CSPICE tests (test_spice.cpp) are only compiled into the
+// Visual Studio project, which links CSPICE.
+#ifdef CDP_WITH_SPICE
+void runSpiceTests();
+#endif
+
+
 // ============================================================
 // MAIN
 // ============================================================
@@ -368,7 +466,15 @@ int main()
     runTest("full encode matches golden output", testGoldenEncode);
     runTest("encoding keeps positions, case and other bytes", testEncodeProperties);
     runTest("LF and CRLF covers decode identically", testLineEndingsDoNotMatter);
+    runTest("extractBits reads the raw payload bits", testExtractBits);
     runTest("capacity limit and wrong seed", testCapacityAndWrongSeed);
+    runTest("command-line parser", testCliParser);
+
+#ifdef CDP_WITH_SPICE
+    runSpiceTests();
+#else
+    std::cout << "SKIP  CSPICE tests (not built in; the Visual Studio project includes them)\n";
+#endif
 
     std::cout
         << "\n"
