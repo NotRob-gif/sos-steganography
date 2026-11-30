@@ -404,7 +404,7 @@ Both runs used 100 synthetic covers × 5 runs = 500 experiments with master seed
 |---|---|---|
 | Correct-seed decode passes | 500 / 500 | 500 / 500 |
 | Repeatability passes | 500 / 500 | 500 / 500 |
-| Wrong-seed rejection passes | 500 / 500 | 500 / 500 |
+| Wrong-seed rejection passes | 500 / 500 (old bit-flip control) | 500 / 500 (near-miss controls) |
 | Mean cover modification | 2.2047% | 2.2011% |
 | Median cover modification | 2.1763% | 2.2051% |
 | Mean eligible-position change | 27.98% | 27.92% |
@@ -413,6 +413,20 @@ Both runs used 100 synthetic covers × 5 runs = 500 experiments with master seed
 | Mean runtime per experiment | 12.3 ms* | 2.39 ms |
 
 \* The published v1 run was timed in a different environment. Re-running v1 on the same machine as v2 gives 2.30 ms, so v2's portable shuffle costs about 0.1 ms per experiment.
+
+**Near-miss negative controls (v2 run)**
+
+| Near miss | Tested | Seed collisions | BER mean | BER min–max | Outside 40–60% | Message recovered |
+|---|---|---|---|---|---|---|
+| messageNum + 1 | 500 | 0 | 49.79% | 46.70–52.73% | 0 | 0 |
+| messageNum − 1 | 500 | 0 | 49.84% | 47.11–52.77% | 0 | 0 |
+| date + 1 s | 500 | 0 | 49.84% | 46.71–53.64% | 0 | 0 |
+| date − 1 s | 500 | 1 (0.2%) | 49.85% | 47.15–53.32% | 0 | 0 |
+| planets swapped | 500 | 0 | 49.91% | 47.12–53.09% | 0 | 0 |
+
+Every near miss that did not collide read back about half of the message bits wrong, which is what an unrelated placement order should give, and none recovered the message.
+
+The single collision (run 154, Mercury and Jupiter barycenters on 2033 AUG 26 02:47:47 UTC) shows a real property of the design: the seed only changes when one of the rounded whole-kilometre distances changes, so two moments a second apart can share a seed when both distances move by less than the remaining distance to the next rounding boundary. Collisions were rare here because most planets' distance from Earth changes by several kilometres per second, but the rate depends on the planet pair and the date.
 
 The saved results are stored under:
 

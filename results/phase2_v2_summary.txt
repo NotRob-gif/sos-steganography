@@ -10,13 +10,52 @@ Total experiments: 500
 Correct-seed decode passes: 500 / 500
 Deterministic repeat passes: 500 / 500
 Wrong-seed rejection passes: 500 / 500
+Experiments with errors: 0
 
 Mean cover modification %: 2.201146
 Median cover modification %: 2.205101
 Mean eligible-position modification %: 27.924094
 Mean capacity use %: 55.830653
 Mean changed words: 1402.010000
-Mean runtime per experiment (ms): 2.391488
+Mean runtime per experiment (ms): 3.595598
+
+NEAR-MISS WRONG SEEDS
+------------------------------------------
+BER = percentage of message bits that differ when read with the near-miss seed.
+Collisions (near miss gives the real seed) are reported separately and excluded from BER.
+
+msgnum_plus1:
+  tested: 500
+  seed collisions: 0 (0.000000%)
+  BER mean / min / max (%): 49.788025 / 46.695402 / 52.730375
+  BER outside 40-60%: 0
+  original message recovered (non-collision): 0
+msgnum_minus1:
+  tested: 500
+  seed collisions: 0 (0.000000%)
+  BER mean / min / max (%): 49.840024 / 47.105263 / 52.766798
+  BER outside 40-60%: 0
+  original message recovered (non-collision): 0
+time_plus1s:
+  tested: 500
+  seed collisions: 0 (0.000000%)
+  BER mean / min / max (%): 49.839571 / 46.714286 / 53.639847
+  BER outside 40-60%: 0
+  original message recovered (non-collision): 0
+time_minus1s:
+  tested: 500
+  seed collisions: 1 (0.200000%)
+  BER mean / min / max (%): 49.845345 / 47.152778 / 53.316953
+  BER outside 40-60%: 0
+  original message recovered (non-collision): 0
+planets_swapped:
+  tested: 500
+  seed collisions: 0 (0.000000%)
+  BER mean / min / max (%): 49.913789 / 47.123016 / 53.088235
+  BER outside 40-60%: 0
+  original message recovered (non-collision): 0
+
+All near misses: BER outside 40-60%: 0, messages recovered without a collision: 0
 
 NOTES
 ------------------------------------------
