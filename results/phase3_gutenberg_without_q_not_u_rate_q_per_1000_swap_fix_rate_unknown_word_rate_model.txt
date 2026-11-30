@@ -1,0 +1,10 @@
+# CDP-Detector v0.1 logistic regression model
+bd_balance mean 0.35494046989418504 sd 0.09318051378120458 weight 1.6784910346313864
+pq_balance mean 0.79643874680010718 sd 0.15144241273625464 weight -4.8020839562147879
+q_per_1000 mean 0 sd 1 weight 0
+q_not_u_rate mean 0 sd 1 weight 0
+eligible_entropy mean 1.6266692003188201 sd 0.12361549269100834 weight -0.31401342355014999
+unknown_word_rate mean 0 sd 1 weight 0
+swap_fix_rate mean 0 sd 1 weight 0
+bias 4.6811027901520728
+threshold 0.8652337257643673

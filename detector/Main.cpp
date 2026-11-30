@@ -364,8 +364,40 @@ struct VocabularyBuilder
 // EXPERIMENT
 // ============================================================
 
-int runExperiment(const fs::path& project, const std::string& dataset, const fs::path& outFolder, std::uint64_t seed)
+// Sets excluded features to 0 for every sample. A feature that is
+// always 0 has no spread, so the model gives it weight 0: the
+// detector is trained and tested as if that feature did not exist.
+void applyExclusions(det::FeatureVector& features, const std::vector<std::size_t>& excluded)
 {
+    for (std::size_t index : excluded)
+    {
+        features[index] = 0.0;
+    }
+}
+
+int runExperiment(
+    const fs::path& project,
+    const std::string& dataset,
+    const fs::path& outFolder,
+    std::uint64_t seed,
+    const std::vector<std::string>& excludedNames
+)
+{
+    // Which features to leave out (ablation), by name.
+    std::vector<std::size_t> excluded;
+
+    for (const std::string& name : excludedNames)
+    {
+        const auto found = std::find(det::FEATURE_NAMES.begin(), det::FEATURE_NAMES.end(), name);
+
+        if (found == det::FEATURE_NAMES.end())
+        {
+            throw std::invalid_argument("Unknown feature in --exclude: " + name);
+        }
+
+        excluded.push_back(static_cast<std::size_t>(found - det::FEATURE_NAMES.begin()));
+    }
+
     const std::vector<Cover> covers =
         dataset == "gutenberg" ? loadGutenberg(project) : loadSynthetic(project);
 
@@ -378,6 +410,13 @@ int runExperiment(const fs::path& project, const std::string& dataset, const fs:
         {
             throw std::runtime_error("Book " + book + " is in both TRAIN and TEST.");
         }
+    }
+
+    if (!excludedNames.empty())
+    {
+        std::cout << "ABLATION: features left out:";
+        for (const std::string& name : excludedNames) { std::cout << " " << name; }
+        std::cout << "\n";
     }
 
     std::cout << "Dataset: " << dataset << ", " << covers.size() << " covers, "
@@ -412,6 +451,7 @@ int runExperiment(const fs::path& project, const std::string& dataset, const fs:
         clean.totalCharacters = cover.text.size();
         clean.eligible = cover.eligible;
         clean.features = det::computeFeatures(cover.text, vocabulary);
+        applyExclusions(clean.features, excluded);
         samples.push_back(clean);
 
         // TRAIN: one encoding per configuration. TEST: three.
@@ -434,6 +474,7 @@ int runExperiment(const fs::path& project, const std::string& dataset, const fs:
 
                 s.changedLetters = countChanged(cover.text, encoded);
                 s.features = det::computeFeatures(encoded, vocabulary);
+                applyExclusions(s.features, excluded);
                 samples.push_back(s);
             }
         }
@@ -461,7 +502,15 @@ int runExperiment(const fs::path& project, const std::string& dataset, const fs:
 
     // Metrics on TEST, per configuration and for all configurations together.
     fs::create_directories(outFolder);
-    const std::string prefix = "phase3_" + dataset;
+    // Ablation runs get their own file names, e.g.
+    // phase3_gutenberg_without_q_not_u_rate_swap_fix_rate_metrics.csv
+    std::string prefix = "phase3_" + dataset;
+
+    if (!excludedNames.empty())
+    {
+        prefix += "_without";
+        for (const std::string& name : excludedNames) { prefix += "_" + name; }
+    }
 
     std::vector<double> testClean;
     std::size_t falsePositives = 0;
@@ -608,6 +657,7 @@ void printHelp()
         << "  --project FOLDER                repository root (default .)\n"
         << "  --out FOLDER                    where result files go (default detector_results)\n"
         << "  --seed N                        experiment seed (default 31415)\n"
+        << "  --exclude A,B                   leave features out (ablation), e.g. q_not_u_rate\n"
         << "\n"
         << "Score one file:\n"
         << "  --score FILE --model MODEL      e.g. --model results/phase3_gutenberg_model.txt\n";
@@ -618,7 +668,7 @@ int main(int argc, char* argv[])
     try
     {
         const cdp::cli::Options options =
-            cdp::cli::parse(argc, argv, { "dataset", "project", "out", "seed", "score", "model" });
+            cdp::cli::parse(argc, argv, { "dataset", "project", "out", "seed", "score", "model", "exclude" });
 
         if (options.help)
         {
@@ -648,7 +698,10 @@ int main(int argc, char* argv[])
             project,
             dataset,
             cdp::cli::getString(options, "out", "detector_results"),
-            cdp::cli::getUint64(options, "seed", 31415)
+            cdp::cli::getUint64(options, "seed", 31415),
+            cdp::cli::has(options, "exclude")
+                ? cdp::cli::splitList(cdp::cli::getString(options, "exclude", ""), ',')
+                : std::vector<std::string>()
         );
     }
     catch (const std::exception& error)
