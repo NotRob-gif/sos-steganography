@@ -19,8 +19,8 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M4, Phase 4 encryption (next)
-- **Branch:** `main`
+- **Milestone:** M4, Phase 4 encryption (PAUSED by owner; see M4)
+- **Branch:** `m4-encryption`
 - **Last tag:** `phase3-v0.1`
 
 ## Milestones
@@ -63,7 +63,12 @@ Working rules:
 - [x] Pre-merge verification: builds clean; CDP-Tests 2177/2177 (Debug, Release; CMake 2168 without CSPICE tests); Phase 1 and options; toolkit x2 identical to committed v2 results; forced failure; detector reproduces all 15 `results/phase3_*` files; offline dataset rebuild changes nothing and passes the quality gate; `--score` smoke test; clean tree.
 
 ### M4: Phase 4 encryption (#6). Branch `m4-encryption`, tag `phase4-v1`
-Not started.
+**PAUSED by the owner (2026-11-30) at step 1 (dependency setup). No M4 code or files written yet.**
+- Branch `m4-encryption` created from `main` (after the `phase3-v0.1` merge).
+- vcpkg: VS 18's bundled vcpkg (2026-07-27) has no package catalogue of its own; it needs a registry baseline. Current microsoft/vcpkg commit `f116e96adc14724101579838bd227b6ebb766d4a` provides OpenSSL **3.6.5** (port-version 2). The newest 3.5.x (LTS) in that registry is **3.5.4**.
+- Proposed (not yet written): `vcpkg.json` with `openssl` `version>= 3.5.0`, and `vcpkg-configuration.json` pinning the baseline above, which resolves to 3.6.5. **Open question for the owner:** 3.6.5 (newest, meets "3.5+") or an override pinning 3.5.4 (LTS line, older snapshot)?
+- Planned build setup: triplet `x64-windows-static-md` (static OpenSSL libs, same DLL C runtime as the projects, no DLLs to copy), installed into `vcpkg_installed/` (to be gitignored), with include/lib paths set explicitly in each `.vcxproj` like CSPICE.
+- Next steps after the decision: write the two vcpkg files, install OpenSSL, then follow the plan (`cdp_crypto.h/.cpp`, key schedule, fixed 640-byte frame, messageNum ledger, CLI tools, tests incl. known-answer vectors, detector rerun on encrypted frames).
 
 ### M5: wrap-up. Branch `m5-docs`, tag `v1.0`
 Not started.
