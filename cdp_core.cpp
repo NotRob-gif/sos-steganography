@@ -119,58 +119,109 @@ double getPlanetDistance(
 
 
 // ============================================================
-// 2. REDUCE LARGE CELESTIAL NUMBER
+// 2. ROUND A DISTANCE TO WHOLE KILOMETRES (algorithm v2)
 // ============================================================
 //
-// Some celestial calculations create extremely large numbers.
+// CSPICE returns distances as double values such as
+// 266934430.698832 km. The last few digits can differ by tiny
+// amounts between compilers, CPUs, CSPICE versions or kernel
+// files, and algorithm v1 turned exactly those digits into
+// the seed.
 //
-// This reduces the number to a manageable range.
+// v2 rounds each distance to the nearest whole kilometre
+// first, then only uses whole numbers.
 //
-// IMPORTANT:
-// This is NOT a cryptographic hash.
-// It is only part of the experimental celestial seed method.
+// This makes a platform difference very unlikely to matter,
+// but not impossible: if a distance lands within about
+// 0.0000001 km of a .5 km boundary, a tiny difference can
+// still round it the other way. Pinning the CSPICE version
+// and kernel files (setup_dependencies.ps1) keeps the inputs
+// themselves identical.
 //
-std::uint64_t reduceToSeedRange(
-    long double value
+std::int64_t roundDistanceKm(
+    double distanceKm
 )
 {
-    const long double MODULUS =
-        1000000007.0L;
-
-    const long double reduced =
-        std::fmod(
-            std::fabs(value),
-            MODULUS
+    // Planet distances are positive and far below 1e15 km.
+    // Anything else means the input is broken.
+    if (!std::isfinite(distanceKm) ||
+        distanceKm < 0.0 ||
+        distanceKm > 1.0e15)
+    {
+        throw std::invalid_argument(
+            "roundDistanceKm: distance is not a valid "
+            "planet distance."
         );
+    }
 
     return
-        static_cast<std::uint64_t>(
-            reduced
+        static_cast<std::int64_t>(
+            std::llround(distanceKm)
         );
 }
 
 
 // ============================================================
-// 3. CELESTIAL SEED
+// 3. SPLITMIX64 MIXER
 // ============================================================
 //
-// Current experiment uses:
+// SplitMix64 is a small, published, fully specified function
+// that turns a 64-bit number into a very different-looking
+// 64-bit number. Changing one input bit changes about half of
+// the output bits.
 //
-// Mars distance / Jupiter distance
+// It is NOT cryptography and must never be used as such. It
+// is only used to combine whole numbers into a well-spread
+// seed in a way every compiler computes identically (unsigned
+// 64-bit arithmetic wraps around in a defined way).
 //
-// Then:
+// Constants are from Steele, Lea and Flood (2014), as used in
+// java.util.SplittableRandom.
 //
-// ratio
-//   ↓
-// scale ratio
-//   ↓
-// combine with Mars distance
-//   ↓
-// reduce number
-//   ↓
-// XOR message number
-//   ↓
-// final seed
+std::uint64_t splitmix64(
+    std::uint64_t value
+)
+{
+    std::uint64_t z =
+        value + 0x9E3779B97F4A7C15ULL;
+
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+
+    return z ^ (z >> 31);
+}
+
+
+// ============================================================
+// 4. CELESTIAL SEED (algorithm v2)
+// ============================================================
+//
+// Inputs:
+//
+//   distance1, distance2 : planet distances in km (from CSPICE)
+//   messageNum           : message counter
+//
+// Steps:
+//
+//   km1 = round distance1 to whole km
+//   km2 = round distance2 to whole km
+//     ↓
+//   mix messageNum with a fixed "domain" constant
+//     ↓
+//   mix in km2
+//     ↓
+//   mix in km1
+//     ↓
+//   64-bit seed
+//
+// The domain constant is the 8 ASCII bytes "CDP-v2-s". It
+// keeps these seeds separate from any other place that might
+// mix the same numbers with SplitMix64.
+//
+// v1 used long double arithmetic and fmod, which gave
+// different seeds on different compilers (about 29% of the
+// Phase 2 seeds would change), and only about 32 bits of seed.
+// v2 uses only whole-number operations and a full 64-bit seed.
 //
 std::uint64_t deriveCelestialSeed(
     double distance1,
@@ -178,38 +229,31 @@ std::uint64_t deriveCelestialSeed(
     std::uint64_t messageNum
 )
 {
-    const long double ratio =
-        static_cast<long double>(
-            distance1
-        )
-        /
-        static_cast<long double>(
-            distance2
+    const std::uint64_t DOMAIN_CONSTANT =
+        0x4344502D76322D73ULL;   // "CDP-v2-s"
+
+    const std::uint64_t km1 =
+        static_cast<std::uint64_t>(
+            roundDistanceKm(distance1)
         );
 
-    const long double scaledRatio =
-        ratio * 1000000.0L;
-
-    const long double combined =
-        static_cast<long double>(
-            distance1
-        )
-        *
-        scaledRatio;
-
-    const std::uint64_t celestialValue =
-        reduceToSeedRange(
-            combined
+    const std::uint64_t km2 =
+        static_cast<std::uint64_t>(
+            roundDistanceKm(distance2)
         );
 
-    return
-        celestialValue ^
-        messageNum;
+    std::uint64_t seed =
+        splitmix64(messageNum ^ DOMAIN_CONSTANT);
+
+    seed = splitmix64(km2 ^ seed);
+    seed = splitmix64(km1 ^ seed);
+
+    return seed;
 }
 
 
 // ============================================================
-// 4. READ TEXT FILE
+// 5. READ TEXT FILE
 // ============================================================
 //
 // Reads an entire text file into one std::string.
@@ -240,7 +284,7 @@ std::string readTextFile(const fs::path& path)
 
 
 // ============================================================
-// 5. WRITE TEXT FILE
+// 6. WRITE TEXT FILE
 // ============================================================
 //
 // Used to create:
@@ -270,7 +314,7 @@ void writeTextFile(
 
 
 // ============================================================
-// 6. CHECK IF CHARACTER CAN HOLD A CDP BIT
+// 7. CHECK IF CHARACTER CAN HOLD A CDP BIT
 // ============================================================
 //
 // Current experimental letter pairs:
@@ -300,7 +344,7 @@ bool isEligibleCharacter(char character)
 
 
 // ============================================================
-// 7. FIND ALL ELIGIBLE POSITIONS
+// 8. FIND ALL ELIGIBLE POSITIONS
 // ============================================================
 //
 // Goes through cover.txt and records the location of every:
@@ -339,7 +383,7 @@ std::vector<std::size_t> findEligiblePositions(
 
 
 // ============================================================
-// 8. CONVERT SECRET MESSAGE INTO BITS
+// 9. CONVERT SECRET MESSAGE INTO BITS
 // ============================================================
 //
 // Format:
@@ -395,7 +439,7 @@ std::vector<int> messageToBits(
 
 
 // ============================================================
-// 9. WRITE ONE HIDDEN BIT INTO A CHARACTER
+// 10. WRITE ONE HIDDEN BIT INTO A CHARACTER
 // ============================================================
 //
 // Mapping:
@@ -471,7 +515,7 @@ char writeBit(
 
 
 // ============================================================
-// 10. READ ONE HIDDEN BIT
+// 11. READ ONE HIDDEN BIT
 // ============================================================
 //
 // Reverse mapping:
@@ -514,7 +558,7 @@ int readBit(char character)
 
 
 // ============================================================
-// 11. ENCODE MESSAGE INTO COVER TEXT
+// 12. ENCODE MESSAGE INTO COVER TEXT
 // ============================================================
 //
 // PROCESS:
@@ -595,7 +639,7 @@ std::string encodeMessage(
 
 
 // ============================================================
-// 12. DECODE MESSAGE FROM COVER TEXT
+// 13. DECODE MESSAGE FROM COVER TEXT
 // ============================================================
 //
 // Receiver recreates the SAME shuffled position order using

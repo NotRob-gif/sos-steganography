@@ -85,8 +85,16 @@ namespace cdp
     //
     double getPlanetDistance(const char* target, double et);
 
-    std::uint64_t reduceToSeedRange(long double value);
+    // Rounds a distance in km to the nearest whole km.
+    // Throws if the value cannot be a planet distance.
+    std::int64_t roundDistanceKm(double distanceKm);
 
+    // SplitMix64: a published 64-bit mixing function.
+    // NOT cryptography; only used to build the v2 seed.
+    std::uint64_t splitmix64(std::uint64_t value);
+
+    // Algorithm v2 seed: whole-km distances and messageNum,
+    // combined with SplitMix64 into a full 64-bit seed.
     std::uint64_t deriveCelestialSeed(
         double distance1,
         double distance2,
