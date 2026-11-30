@@ -1,0 +1,5 @@
+# Cover texts, stego outputs and the dataset are experiment data.
+# Character counts and byte offsets must be identical on every machine,
+# so always check them out with LF, regardless of core.autocrlf.
+*.txt       text eol=lf
+dataset/**  text eol=lf

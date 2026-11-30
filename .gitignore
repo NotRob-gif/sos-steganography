@@ -27,6 +27,7 @@ kernels/
 # Local test outputs that can be regenerated
 encoded_cover.txt
 recovered.txt
+toolkit_results/
 
 # OS/editor noise
 Thumbs.db
