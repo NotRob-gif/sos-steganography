@@ -223,12 +223,9 @@ std::uint64_t deriveCelestialSeed(
 //
 // Reads an entire text file into one std::string.
 //
-// Used for:
-//
-// secret.txt
-// cover.txt
-// encoded_cover_msg1.txt
-// encoded_cover_msg2.txt
+// Used for the hidden message, cover texts and toolkit
+// covers. Binary mode keeps the bytes exactly as they are on
+// disk (no line-ending conversion).
 //
 std::string readTextFile(const fs::path& path)
 {
@@ -528,7 +525,7 @@ int readBit(char character)
 //
 // PROCESS:
 //
-// secret.txt
+// hidden message
 //      ↓
 // convert message to bits
 //      ↓

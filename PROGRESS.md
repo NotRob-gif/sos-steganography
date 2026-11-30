@@ -50,7 +50,7 @@ Working rules:
 - [x] Failures recorded as ERROR rows (`status`, `error_message` columns) instead of aborting; exit code 1 on any error or failed check. Forced-failure check: 100 covers + 1 tiny cover, 2 runs each -> 2 ERROR rows, 200 OK rows all passing, exit 1. Normal run unchanged (byte-identical).
 - [x] Phase 1 compares two encodings made in the same run (messageNum 2 vs 1: 2,081 differences, 2.3034%, same as the committed v2 files); exit code 1 if any check fails.
 - [x] Command-line arguments (`cdp_cli.h`, header-only, tested in CDP-Tests). Main: `--date --planets --message-num --compare-with --message-file --cover --kernels --help` (named `--message-file` instead of the plan's `--secret`, since the file is being renamed to sample_message.txt). Toolkit: `--project --runs --seed --out --help`; no arguments keeps the prompts. CLI and interactive toolkit runs are byte-identical.
-- [ ] Rename `secret.txt` to `sample_message.txt`; README and toolkit README updates.
+- [x] Renamed `secret.txt` to `sample_message.txt`; README (quick start with CLI, near-miss controls, ERROR rows, repository structure) and toolkit README updated.
 - [ ] Rerun results, forced-failure check, pre-merge verification.
 
 ### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1`

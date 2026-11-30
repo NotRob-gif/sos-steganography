@@ -125,7 +125,7 @@ const char* const DEFAULT_DATE = "2026 SEP 12 12:00:00 UTC";
 const char* const DEFAULT_PLANETS = "MARS BARYCENTER,JUPITER BARYCENTER";
 const std::uint64_t DEFAULT_MESSAGE_NUM = 2;
 const std::uint64_t DEFAULT_COMPARE_WITH = 1;
-const char* const DEFAULT_MESSAGE_FILE = "secret.txt";
+const char* const DEFAULT_MESSAGE_FILE = "sample_message.txt";
 const char* const DEFAULT_COVER_FILE = "cover.txt";
 const char* const DEFAULT_KERNELS = "kernels";
 

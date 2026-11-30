@@ -109,15 +109,26 @@ On Windows:
 2. Run `setup_dependencies.bat`.
 3. Wait for CSPICE and the required SPICE kernels to download.
 4. Open `CDP-Experiment.slnx` in Visual Studio.
-5. Build the project using the x64 configuration.
-6. Run the program.
+5. Build the solution using the x64 configuration.
+6. Run `CDP-Tests` to check the build, then `CDP-Experiment` (Phase 1) or `CDP-Toolkit` (Phase 2).
 
-The setup script downloads the required CSPICE files and these SPICE kernels:
+The setup script downloads the required CSPICE files and these SPICE kernels, and checks each one against a pinned SHA-256 hash:
 
 - `naif0012.tls`
 - `de440.bsp`
 
 These downloaded dependencies are ignored by Git.
+
+From a terminal in the repository root (after building Release x64):
+
+```
+x64\Release\CDP-Tests.exe
+x64\Release\CDP-Experiment.exe
+x64\Release\CDP-Experiment.exe --message-num 5 --compare-with 6
+x64\Release\CDP-Toolkit.exe --project . --runs 5 --seed 2672600482584227309
+```
+
+Every program accepts `--help`. With no options, `CDP-Experiment` reproduces the original Phase 1 run and `CDP-Toolkit` asks for each setting. Each program exits with code 0 only if every check passed.
 
 ## How Phase 1 Works
 
@@ -347,7 +358,7 @@ Recovered message = original hidden message
 
 **2. Deterministic Repeatability**
 
-The exact same experiment is encoded again.
+The exact same experiment is encoded again in the same run.
 
 Expected result:
 
@@ -355,15 +366,33 @@ Expected result:
 Same inputs = same encoded output
 ```
 
-**3. Wrong-Seed Negative Control**
+This in-process check catches accidental state or randomness inside one run. Reproducibility across runs and machines is checked separately: two toolkit runs with the same master seed must be byte-identical, `tools/verify_phase2_seeds.py` recomputes every seed from the CSV, and CDP-Tests compares the core against independent golden vectors.
 
-The toolkit intentionally attempts to recover the message using an incorrect seed.
+**3. Near-Miss Wrong-Seed Negative Controls**
+
+The first version of this control decoded with a seed that had many bits flipped and counted any error as a pass. A random 32-bit length header almost never fits the cover, so that check could not realistically fail.
+
+Each experiment now tries five seeds that are *almost* right:
+
+| Near miss | Changed input |
+|---|---|
+| `msgnum_plus1`, `msgnum_minus1` | messageNum ± 1 |
+| `time_plus1s`, `time_minus1s` | the date ± 1 second |
+| `planets_swapped` | planet 1 and planet 2 swapped |
+
+For each one the toolkit records:
+
+- **seed collision**: whether the near miss produced exactly the real seed. Distances are rounded to whole kilometres, so one second earlier or later can give the same rounded values. A collision decodes the message by construction; it is counted and reported separately, not as a failure.
+- **bit-error rate (BER)**: the share of message bits that differ when the same number of bits is read with the near-miss seed. If the placement hides the message well, this should be close to 50%. The check range is 40–60%.
+- **decode outcome**: `header_rejected`, `wrong_message` or `recovered`.
 
 Expected result:
 
 ```
-Wrong seed should not recover the original message
+No non-colliding near miss recovers the message, and every BER is between 40% and 60%
 ```
+
+Experiments that throw an error (for example a cover that is too small) are recorded as `status=ERROR` rows with the error message instead of stopping the session, and the toolkit's exit code is 1 if any experiment errored or failed a check.
 
 These checks verify implementation behavior. They do not prove cryptographic security.
 
@@ -515,13 +544,14 @@ If confidentiality is added, the plan is to use established encryption rather th
 ├── cdp_core.cpp
 ├── cdp_celestial.h
 ├── cdp_celestial.cpp
+├── cdp_cli.h
 ├── Main.cpp
 ├── CDP-Experiment.slnx
 ├── CDP-Experiment.vcxproj
 ├── CDP-Experiment.vcxproj.filters
 ├── setup_dependencies.bat
 ├── setup_dependencies.ps1
-├── secret.txt
+├── sample_message.txt
 ├── cover.txt
 ├── encoded_cover_msg1.txt
 ├── encoded_cover_msg2.txt
@@ -535,6 +565,7 @@ If confidentiality is added, the plan is to use established encryption rather th
 │   ├── CDP-Tests.vcxproj
 │   ├── CMakeLists.txt
 │   ├── test_main.cpp
+│   ├── test_spice.cpp          (CSPICE tests, Visual Studio build only)
 │   ├── golden_vectors.inc      (generated)
 │   └── golden/
 │       ├── make_golden.py      (independent Python reference)
