@@ -16,6 +16,7 @@
 #include <numeric>
 #include <limits>
 #include <ctime>
+#include "../cdp_core.h"
 
 extern "C"
 {
@@ -159,43 +160,6 @@ struct ExperimentResult
 // ============================================================
 // BASIC FILE HELPERS
 // ============================================================
-
-std::string readTextFile(const fs::path& path)
-{
-    std::ifstream file(path, std::ios::binary);
-
-    if (!file)
-    {
-        throw std::runtime_error(
-            "Could not open file: " + path.string()
-        );
-    }
-
-    return std::string(
-        (std::istreambuf_iterator<char>(file)),
-        std::istreambuf_iterator<char>()
-    );
-}
-
-void writeTextFile(
-    const fs::path& path,
-    const std::string& text
-)
-{
-    std::ofstream file(path, std::ios::binary);
-
-    if (!file)
-    {
-        throw std::runtime_error(
-            "Could not create file: " + path.string()
-        );
-    }
-
-    file.write(
-        text.data(),
-        static_cast<std::streamsize>(text.size())
-    );
-}
 
 std::string removeQuotes(std::string text)
 {
@@ -468,370 +432,6 @@ double calculatePercent(
 
 
 // ============================================================
-// CDP ELIGIBLE CHARACTER FUNCTIONS
-// ============================================================
-
-bool isEligibleCharacter(char character)
-{
-    char lower =
-        static_cast<char>(
-            std::tolower(
-                static_cast<unsigned char>(
-                    character
-                )
-            )
-        );
-
-    return
-        lower == 'b' ||
-        lower == 'd' ||
-        lower == 'p' ||
-        lower == 'q';
-}
-
-std::vector<std::size_t> findEligiblePositions(
-    const std::string& text
-)
-{
-    std::vector<std::size_t> positions;
-
-    positions.reserve(
-        text.size() / 5
-    );
-
-    for (
-        std::size_t i = 0;
-        i < text.size();
-        ++i
-    )
-    {
-        if (isEligibleCharacter(text[i]))
-        {
-            positions.push_back(i);
-        }
-    }
-
-    return positions;
-}
-
-
-// ============================================================
-// MESSAGE -> BITS
-// ============================================================
-
-std::vector<int> messageToBits(
-    const std::string& message
-)
-{
-    if (message.size() > UINT32_MAX)
-    {
-        throw std::runtime_error(
-            "Message is too large."
-        );
-    }
-
-    std::vector<int> bits;
-
-    bits.reserve(
-        32 + message.size() * 8
-    );
-
-    std::uint32_t messageLength =
-        static_cast<std::uint32_t>(
-            message.size()
-        );
-
-    for (int bit = 31; bit >= 0; --bit)
-    {
-        bits.push_back(
-            (messageLength >> bit) & 1
-        );
-    }
-
-    for (unsigned char character : message)
-    {
-        for (int bit = 7; bit >= 0; --bit)
-        {
-            bits.push_back(
-                (character >> bit) & 1
-            );
-        }
-    }
-
-    return bits;
-}
-
-
-// ============================================================
-// BIT ENCODING / DECODING
-// ============================================================
-
-char writeBit(
-    char original,
-    int bit
-)
-{
-    const bool uppercase =
-        std::isupper(
-            static_cast<unsigned char>(
-                original
-            )
-        ) != 0;
-
-    const char lower =
-        static_cast<char>(
-            std::tolower(
-                static_cast<unsigned char>(
-                    original
-                )
-            )
-        );
-
-    char result = original;
-
-    if (lower == 'b' || lower == 'd')
-    {
-        result =
-            bit == 0
-            ? 'b'
-            : 'd';
-    }
-    else if (
-        lower == 'p' ||
-        lower == 'q'
-    )
-    {
-        result =
-            bit == 0
-            ? 'p'
-            : 'q';
-    }
-
-    if (uppercase)
-    {
-        result =
-            static_cast<char>(
-                std::toupper(
-                    static_cast<unsigned char>(
-                        result
-                    )
-                )
-            );
-    }
-
-    return result;
-}
-
-int readBit(char character)
-{
-    const char lower =
-        static_cast<char>(
-            std::tolower(
-                static_cast<unsigned char>(
-                    character
-                )
-            )
-        );
-
-    if (
-        lower == 'b' ||
-        lower == 'p'
-    )
-    {
-        return 0;
-    }
-
-    if (
-        lower == 'd' ||
-        lower == 'q'
-    )
-    {
-        return 1;
-    }
-
-    return -1;
-}
-
-std::string encodeMessage(
-    const std::string& coverText,
-    const std::string& message,
-    std::uint64_t seed
-)
-{
-    std::vector<int> bits =
-        messageToBits(message);
-
-    std::vector<std::size_t> positions =
-        findEligiblePositions(
-            coverText
-        );
-
-    if (bits.size() > positions.size())
-    {
-        throw std::runtime_error(
-            "Cover does not have enough "
-            "eligible b/d/p/q positions."
-        );
-    }
-
-    std::mt19937_64 randomGenerator(seed);
-
-    std::shuffle(
-        positions.begin(),
-        positions.end(),
-        randomGenerator
-    );
-
-    std::string encodedText =
-        coverText;
-
-    for (
-        std::size_t i = 0;
-        i < bits.size();
-        ++i
-    )
-    {
-        const std::size_t selected =
-            positions[i];
-
-        encodedText[selected] =
-            writeBit(
-                encodedText[selected],
-                bits[i]
-            );
-    }
-
-    return encodedText;
-}
-
-std::string decodeMessage(
-    const std::string& encodedText,
-    std::uint64_t seed
-)
-{
-    std::vector<std::size_t> positions =
-        findEligiblePositions(
-            encodedText
-        );
-
-    if (positions.size() < 32)
-    {
-        throw std::runtime_error(
-            "Not enough eligible positions "
-            "for a message header."
-        );
-    }
-
-    std::mt19937_64 randomGenerator(seed);
-
-    std::shuffle(
-        positions.begin(),
-        positions.end(),
-        randomGenerator
-    );
-
-    std::uint32_t messageLength = 0;
-
-    for (int i = 0; i < 32; ++i)
-    {
-        const int bit =
-            readBit(
-                encodedText[
-                    positions[
-                        static_cast<std::size_t>(i)
-                    ]
-                ]
-            );
-
-        if (bit < 0)
-        {
-            throw std::runtime_error(
-                "Invalid bit while decoding header."
-            );
-        }
-
-        messageLength =
-            (messageLength << 1) |
-            static_cast<std::uint32_t>(bit);
-    }
-
-    const std::size_t requiredBits =
-        32 +
-        static_cast<std::size_t>(
-            messageLength
-        ) * 8;
-
-    if (requiredBits > positions.size())
-    {
-        throw std::runtime_error(
-            "Decoded message length exceeds "
-            "available capacity."
-        );
-    }
-
-    // Extra safety against absurd wrong-seed header values.
-    if (messageLength > 100000)
-    {
-        throw std::runtime_error(
-            "Decoded message length is unreasonable."
-        );
-    }
-
-    std::string recovered;
-
-    recovered.reserve(
-        messageLength
-    );
-
-    std::size_t positionIndex = 32;
-
-    for (
-        std::uint32_t characterIndex = 0;
-        characterIndex < messageLength;
-        ++characterIndex
-    )
-    {
-        unsigned char character = 0;
-
-        for (int bitIndex = 0; bitIndex < 8; ++bitIndex)
-        {
-            const int bit =
-                readBit(
-                    encodedText[
-                        positions[
-                            positionIndex
-                        ]
-                    ]
-                );
-
-            if (bit < 0)
-            {
-                throw std::runtime_error(
-                    "Invalid bit while decoding payload."
-                );
-            }
-
-            character =
-                static_cast<unsigned char>(
-                    (character << 1) |
-                    bit
-                );
-
-            ++positionIndex;
-        }
-
-        recovered.push_back(
-            static_cast<char>(
-                character
-            )
-        );
-    }
-
-    return recovered;
-}
-
-
-// ============================================================
 // MUTATION ANALYSIS
 // ============================================================
 
@@ -964,86 +564,6 @@ MutationStatistics analyzeMutations(
     }
 
     return stats;
-}
-
-
-// ============================================================
-// CELESTIAL FUNCTIONS
-// ============================================================
-
-SpiceDouble getPlanetDistance(
-    const char* target,
-    SpiceDouble et
-)
-{
-    SpiceDouble position[3];
-    SpiceDouble lightTime;
-
-    spkpos_c(
-        target,
-        et,
-        "J2000",
-        "NONE",
-        "EARTH",
-        position,
-        &lightTime
-    );
-
-    return vnorm_c(position);
-}
-
-std::uint64_t reduceToSeedRange(
-    long double value
-)
-{
-    const long double MODULUS =
-        1000000007.0L;
-
-    const long double reduced =
-        std::fmod(
-            std::fabs(value),
-            MODULUS
-        );
-
-    return
-        static_cast<std::uint64_t>(
-            reduced
-        );
-}
-
-std::uint64_t deriveCelestialSeed(
-    SpiceDouble distance1,
-    SpiceDouble distance2,
-    std::uint64_t messageNum
-)
-{
-    const long double ratio =
-        static_cast<long double>(
-            distance1
-        )
-        /
-        static_cast<long double>(
-            distance2
-        );
-
-    const long double scaledRatio =
-        ratio * 1000000.0L;
-
-    const long double combined =
-        static_cast<long double>(
-            distance1
-        )
-        *
-        scaledRatio;
-
-    const std::uint64_t celestialValue =
-        reduceToSeedRange(
-            combined
-        );
-
-    return
-        celestialValue ^
-        messageNum;
 }
 
 
@@ -1611,7 +1131,7 @@ bool wrongSeedFailsToRecover(
     try
     {
         const std::string recovered =
-            decodeMessage(
+            cdp::decodeMessage(
                 encodedText,
                 wrongSeed
             );
@@ -1672,7 +1192,7 @@ void writeCoversCsv(
     )
     {
         const std::string text =
-            readTextFile(
+            cdp::readTextFile(
                 coverPath
             );
 
@@ -2522,7 +2042,7 @@ int main()
                 covers[coverIndex];
 
             const std::string coverText =
-                readTextFile(
+                cdp::readTextFile(
                     coverPath
                 );
 
@@ -2676,13 +2196,13 @@ int main()
                     pair.second;
 
                 result.distance1Km =
-                    getPlanetDistance(
+                    cdp::getPlanetDistance(
                         result.planet1.c_str(),
                         et
                     );
 
                 result.distance2Km =
-                    getPlanetDistance(
+                    cdp::getPlanetDistance(
                         result.planet2.c_str(),
                         et
                     );
@@ -2692,7 +2212,7 @@ int main()
                 // --------------------------------------------
 
                 result.celestialSeed =
-                    deriveCelestialSeed(
+                    cdp::deriveCelestialSeed(
                         result.distance1Km,
                         result.distance2Km,
                         result.messageNumber
@@ -2703,7 +2223,7 @@ int main()
                 // --------------------------------------------
 
                 const std::string encoded =
-                    encodeMessage(
+                    cdp::encodeMessage(
                         coverText,
                         message,
                         result.celestialSeed
@@ -2737,7 +2257,7 @@ int main()
                 // --------------------------------------------
 
                 const std::string recovered =
-                    decodeMessage(
+                    cdp::decodeMessage(
                         encoded,
                         result.celestialSeed
                     );
@@ -2751,7 +2271,7 @@ int main()
                 // --------------------------------------------
 
                 const std::string repeatedEncoding =
-                    encodeMessage(
+                    cdp::encodeMessage(
                         coverText,
                         message,
                         result.celestialSeed
@@ -2810,12 +2330,12 @@ int main()
                         "_encoded.txt"
                     );
 
-                writeTextFile(
+                cdp::writeTextFile(
                     messagePath,
                     message
                 );
 
-                writeTextFile(
+                cdp::writeTextFile(
                     encodedPath,
                     encoded
                 );

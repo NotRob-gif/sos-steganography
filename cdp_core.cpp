@@ -1,0 +1,689 @@
+// ============================================================
+// CDP CORE
+// ============================================================
+//
+// The CDP algorithm, shared by:
+//
+//   Main.cpp                  (Phase 1 proof of concept)
+//   testing-toolkit/Main.cpp  (Phase 2 batch experiments)
+//
+// Keep this file free of std::cout. Callers decide what to print.
+//
+
+#include "cdp_core.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <fstream>
+#include <iterator>
+#include <random>
+#include <stdexcept>
+
+// CSPICE is written in C.
+// extern "C" allows our C++ code to call CSPICE functions.
+extern "C"
+{
+#include "SpiceUsr.h"
+}
+
+namespace fs = std::filesystem;
+
+namespace cdp
+{
+
+
+// ============================================================
+// 1. GET PLANET DISTANCE
+// ============================================================
+//
+// CSPICE gives us the X/Y/Z position of a planet relative
+// to Earth.
+//
+// vnorm_c() converts that X/Y/Z vector into one straight-line
+// distance in kilometers.
+//
+double getPlanetDistance(
+    const char* target,
+    double et
+)
+{
+    SpiceDouble position[3];
+    SpiceDouble lightTime;
+
+    spkpos_c(
+        target,
+        et,
+        "J2000",
+        "NONE",
+        "EARTH",
+        position,
+        &lightTime
+    );
+
+    return vnorm_c(position);
+}
+
+
+// ============================================================
+// 2. REDUCE LARGE CELESTIAL NUMBER
+// ============================================================
+//
+// Some celestial calculations create extremely large numbers.
+//
+// This reduces the number to a manageable range.
+//
+// IMPORTANT:
+// This is NOT a cryptographic hash.
+// It is only part of the experimental celestial seed method.
+//
+std::uint64_t reduceToSeedRange(
+    long double value
+)
+{
+    const long double MODULUS =
+        1000000007.0L;
+
+    const long double reduced =
+        std::fmod(
+            std::fabs(value),
+            MODULUS
+        );
+
+    return
+        static_cast<std::uint64_t>(
+            reduced
+        );
+}
+
+
+// ============================================================
+// 3. CELESTIAL SEED
+// ============================================================
+//
+// Current experiment uses:
+//
+// Mars distance / Jupiter distance
+//
+// Then:
+//
+// ratio
+//   ↓
+// scale ratio
+//   ↓
+// combine with Mars distance
+//   ↓
+// reduce number
+//   ↓
+// XOR message number
+//   ↓
+// final seed
+//
+std::uint64_t deriveCelestialSeed(
+    double distance1,
+    double distance2,
+    std::uint64_t messageNum
+)
+{
+    const long double ratio =
+        static_cast<long double>(
+            distance1
+        )
+        /
+        static_cast<long double>(
+            distance2
+        );
+
+    const long double scaledRatio =
+        ratio * 1000000.0L;
+
+    const long double combined =
+        static_cast<long double>(
+            distance1
+        )
+        *
+        scaledRatio;
+
+    const std::uint64_t celestialValue =
+        reduceToSeedRange(
+            combined
+        );
+
+    return
+        celestialValue ^
+        messageNum;
+}
+
+
+// ============================================================
+// 4. READ TEXT FILE
+// ============================================================
+//
+// Reads an entire text file into one std::string.
+//
+// Used for:
+//
+// secret.txt
+// cover.txt
+// encoded_cover_msg1.txt
+// encoded_cover_msg2.txt
+//
+std::string readTextFile(const fs::path& path)
+{
+    std::ifstream file(path, std::ios::binary);
+
+    if (!file)
+    {
+        throw std::runtime_error(
+            "Could not open file: " + path.string()
+        );
+    }
+
+    return std::string(
+        (std::istreambuf_iterator<char>(file)),
+        std::istreambuf_iterator<char>()
+    );
+}
+
+
+// ============================================================
+// 5. WRITE TEXT FILE
+// ============================================================
+//
+// Used to create:
+//
+// encoded_cover.txt
+// recovered.txt
+//
+void writeTextFile(
+    const fs::path& path,
+    const std::string& text
+)
+{
+    std::ofstream file(path, std::ios::binary);
+
+    if (!file)
+    {
+        throw std::runtime_error(
+            "Could not create file: " + path.string()
+        );
+    }
+
+    file.write(
+        text.data(),
+        static_cast<std::streamsize>(text.size())
+    );
+}
+
+
+// ============================================================
+// 6. CHECK IF CHARACTER CAN HOLD A CDP BIT
+// ============================================================
+//
+// Current experimental letter pairs:
+//
+// b <-> d
+// p <-> q
+//
+// These letters act as our possible carrier positions.
+//
+bool isEligibleCharacter(char character)
+{
+    char lower =
+        static_cast<char>(
+            std::tolower(
+                static_cast<unsigned char>(
+                    character
+                )
+            )
+        );
+
+    return
+        lower == 'b' ||
+        lower == 'd' ||
+        lower == 'p' ||
+        lower == 'q';
+}
+
+
+// ============================================================
+// 7. FIND ALL ELIGIBLE POSITIONS
+// ============================================================
+//
+// Goes through cover.txt and records the location of every:
+//
+// b
+// d
+// p
+// q
+//
+// These positions are later shuffled by the celestial seed.
+//
+std::vector<std::size_t> findEligiblePositions(
+    const std::string& text
+)
+{
+    std::vector<std::size_t> positions;
+
+    positions.reserve(
+        text.size() / 5
+    );
+
+    for (
+        std::size_t i = 0;
+        i < text.size();
+        ++i
+    )
+    {
+        if (isEligibleCharacter(text[i]))
+        {
+            positions.push_back(i);
+        }
+    }
+
+    return positions;
+}
+
+
+// ============================================================
+// 8. CONVERT SECRET MESSAGE INTO BITS
+// ============================================================
+//
+// Format:
+//
+// [32-bit message length][message bytes]
+//
+// The first 32 bits tell the decoder how many characters
+// are hidden.
+//
+// Each normal message character then requires 8 bits.
+//
+std::vector<int> messageToBits(
+    const std::string& message
+)
+{
+    if (message.size() > UINT32_MAX)
+    {
+        throw std::runtime_error(
+            "Message is too large."
+        );
+    }
+
+    std::vector<int> bits;
+
+    bits.reserve(
+        32 + message.size() * 8
+    );
+
+    std::uint32_t messageLength =
+        static_cast<std::uint32_t>(
+            message.size()
+        );
+
+    for (int bit = 31; bit >= 0; --bit)
+    {
+        bits.push_back(
+            (messageLength >> bit) & 1
+        );
+    }
+
+    for (unsigned char character : message)
+    {
+        for (int bit = 7; bit >= 0; --bit)
+        {
+            bits.push_back(
+                (character >> bit) & 1
+            );
+        }
+    }
+
+    return bits;
+}
+
+
+// ============================================================
+// 9. WRITE ONE HIDDEN BIT INTO A CHARACTER
+// ============================================================
+//
+// Mapping:
+//
+// b = 0
+// d = 1
+//
+// p = 0
+// q = 1
+//
+// Example:
+//
+// original letter = b
+//
+// bit 0 -> b
+// bit 1 -> d
+//
+char writeBit(
+    char original,
+    int bit
+)
+{
+    const bool uppercase =
+        std::isupper(
+            static_cast<unsigned char>(
+                original
+            )
+        ) != 0;
+
+    const char lower =
+        static_cast<char>(
+            std::tolower(
+                static_cast<unsigned char>(
+                    original
+                )
+            )
+        );
+
+    char result = original;
+
+    if (lower == 'b' || lower == 'd')
+    {
+        result =
+            bit == 0
+            ? 'b'
+            : 'd';
+    }
+    else if (
+        lower == 'p' ||
+        lower == 'q'
+    )
+    {
+        result =
+            bit == 0
+            ? 'p'
+            : 'q';
+    }
+
+    if (uppercase)
+    {
+        result =
+            static_cast<char>(
+                std::toupper(
+                    static_cast<unsigned char>(
+                        result
+                    )
+                )
+            );
+    }
+
+    return result;
+}
+
+
+// ============================================================
+// 10. READ ONE HIDDEN BIT
+// ============================================================
+//
+// Reverse mapping:
+//
+// b = 0
+// p = 0
+//
+// d = 1
+// q = 1
+//
+int readBit(char character)
+{
+    const char lower =
+        static_cast<char>(
+            std::tolower(
+                static_cast<unsigned char>(
+                    character
+                )
+            )
+        );
+
+    if (
+        lower == 'b' ||
+        lower == 'p'
+    )
+    {
+        return 0;
+    }
+
+    if (
+        lower == 'd' ||
+        lower == 'q'
+    )
+    {
+        return 1;
+    }
+
+    return -1;
+}
+
+
+// ============================================================
+// 11. ENCODE MESSAGE INTO COVER TEXT
+// ============================================================
+//
+// PROCESS:
+//
+// secret.txt
+//      ↓
+// convert message to bits
+//      ↓
+// find b/d/p/q locations
+//      ↓
+// celestial seed
+//      ↓
+// shuffle positions
+//      ↓
+// write secret bits
+//
+// The shuffled position order is our current implementation
+// of DYSLEXIC JITTER.
+//
+std::string encodeMessage(
+    const std::string& coverText,
+    const std::string& message,
+    std::uint64_t seed
+)
+{
+    std::vector<int> bits =
+        messageToBits(message);
+
+    std::vector<std::size_t> positions =
+        findEligiblePositions(
+            coverText
+        );
+
+    if (bits.size() > positions.size())
+    {
+        throw std::runtime_error(
+            "Cover does not have enough "
+            "eligible b/d/p/q positions."
+        );
+    }
+
+    // ========================================================
+    // DYSLEXIC JITTER
+    // ========================================================
+    //
+    // Same seed = same shuffled position order.
+    //
+    // Different seed = different shuffled position order.
+    //
+    std::mt19937_64 randomGenerator(seed);
+
+    std::shuffle(
+        positions.begin(),
+        positions.end(),
+        randomGenerator
+    );
+
+    std::string encodedText =
+        coverText;
+
+    for (
+        std::size_t i = 0;
+        i < bits.size();
+        ++i
+    )
+    {
+        const std::size_t selected =
+            positions[i];
+
+        encodedText[selected] =
+            writeBit(
+                encodedText[selected],
+                bits[i]
+            );
+    }
+
+    return encodedText;
+}
+
+
+// ============================================================
+// 12. DECODE MESSAGE FROM COVER TEXT
+// ============================================================
+//
+// Receiver recreates the SAME shuffled position order using
+// the same seed.
+//
+// First:
+//
+// recover 32-bit message length.
+//
+// Then:
+//
+// recover the message itself.
+//
+std::string decodeMessage(
+    const std::string& encodedText,
+    std::uint64_t seed
+)
+{
+    std::vector<std::size_t> positions =
+        findEligiblePositions(
+            encodedText
+        );
+
+    if (positions.size() < 32)
+    {
+        throw std::runtime_error(
+            "Not enough eligible positions "
+            "for a message header."
+        );
+    }
+
+    std::mt19937_64 randomGenerator(seed);
+
+    std::shuffle(
+        positions.begin(),
+        positions.end(),
+        randomGenerator
+    );
+
+    std::uint32_t messageLength = 0;
+
+    for (int i = 0; i < 32; ++i)
+    {
+        const int bit =
+            readBit(
+                encodedText[
+                    positions[
+                        static_cast<std::size_t>(i)
+                    ]
+                ]
+            );
+
+        if (bit < 0)
+        {
+            throw std::runtime_error(
+                "Invalid bit while decoding header."
+            );
+        }
+
+        messageLength =
+            (messageLength << 1) |
+            static_cast<std::uint32_t>(bit);
+    }
+
+    const std::size_t requiredBits =
+        32 +
+        static_cast<std::size_t>(
+            messageLength
+        ) * 8;
+
+    if (requiredBits > positions.size())
+    {
+        throw std::runtime_error(
+            "Decoded message length exceeds "
+            "available capacity."
+        );
+    }
+
+    // Extra safety against absurd wrong-seed header values.
+    // (With today's covers the capacity check above fails first.)
+    const std::uint32_t MAX_MESSAGE_LENGTH = 100000;
+
+    if (messageLength > MAX_MESSAGE_LENGTH)
+    {
+        throw std::runtime_error(
+            "Decoded message length is unreasonable."
+        );
+    }
+
+    std::string recovered;
+
+    recovered.reserve(
+        messageLength
+    );
+
+    std::size_t positionIndex = 32;
+
+    for (
+        std::uint32_t characterIndex = 0;
+        characterIndex < messageLength;
+        ++characterIndex
+    )
+    {
+        unsigned char character = 0;
+
+        for (int bitIndex = 0; bitIndex < 8; ++bitIndex)
+        {
+            const int bit =
+                readBit(
+                    encodedText[
+                        positions[
+                            positionIndex
+                        ]
+                    ]
+                );
+
+            if (bit < 0)
+            {
+                throw std::runtime_error(
+                    "Invalid bit while decoding payload."
+                );
+            }
+
+            character =
+                static_cast<unsigned char>(
+                    (character << 1) |
+                    bit
+                );
+
+            ++positionIndex;
+        }
+
+        recovered.push_back(
+            static_cast<char>(
+                character
+            )
+        );
+    }
+
+    return recovered;
+}
+
+} // namespace cdp

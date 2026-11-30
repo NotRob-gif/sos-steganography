@@ -3,4 +3,5 @@
     <Platform Name="x64" />
   </Configurations>
   <Project Path="CDP-Experiment.vcxproj" Id="b8fc914f-40af-41fd-b5d9-a2cddaccf9a2" />
+  <Project Path="testing-toolkit/CDP-Toolkit.vcxproj" Id="88a535a6-233f-41ff-9f1c-ebe115f4f790" />
 </Solution>
