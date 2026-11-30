@@ -29,6 +29,13 @@ encoded_cover.txt
 recovered.txt
 toolkit_results/
 
+# CMake build folders (tests)
+build/
+build-*/
+
+# Python bytecode
+__pycache__/
+
 # OS/editor noise
 Thumbs.db
 Desktop.ini

@@ -93,9 +93,11 @@
   <ItemGroup>
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="..\cdp_core.cpp" />
+    <ClCompile Include="..\cdp_celestial.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\cdp_core.h" />
+    <ClInclude Include="..\cdp_celestial.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

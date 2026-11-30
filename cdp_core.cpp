@@ -7,6 +7,10 @@
 //   Main.cpp                  (Phase 1 proof of concept)
 //   testing-toolkit/Main.cpp  (Phase 2 batch experiments)
 //
+// This file is plain, portable C++: it does not use CSPICE, so
+// the CDP-Tests project can build it without any kernels.
+// The CSPICE part lives in cdp_celestial.cpp.
+//
 // Keep this file free of std::cout. Callers decide what to print.
 //
 
@@ -20,13 +24,6 @@
 #include <random>
 #include <stdexcept>
 
-// CSPICE is written in C.
-// extern "C" allows our C++ code to call CSPICE functions.
-extern "C"
-{
-#include "SpiceUsr.h"
-}
-
 namespace fs = std::filesystem;
 
 namespace cdp
@@ -34,90 +31,162 @@ namespace cdp
 
 
 // ============================================================
-// 1. GET PLANET DISTANCE
+// 0. PORTABLE BOUNDED RANDOM NUMBER (algorithm v2)
 // ============================================================
 //
-// CSPICE gives us the X/Y/Z position of a planet relative
-// to Earth.
+// Goal: a random whole number in [0, n) where every value is
+// exactly equally likely, computed the same way everywhere.
 //
-// vnorm_c() converts that X/Y/Z vector into one straight-line
-// distance in kilometers.
+// The generator gives 64-bit numbers x in [0, 2^64).
+// "x % n" alone is slightly biased when 2^64 is not a multiple
+// of n: the smallest few remainders would come up one extra
+// time. The fix ("rejection sampling"):
 //
-double getPlanetDistance(
-    const char* target,
-    double et
+//   threshold = 2^64 mod n
+//
+// Throw away (redraw) any x below threshold. The remaining
+// x values, from threshold up to 2^64 - 1, are a whole number
+// of copies of 0..n-1, so x % n is perfectly fair.
+//
+// 2^64 does not fit in a uint64_t, so we compute
+// "2^64 mod n" as (0 - n) % n. Unsigned arithmetic wraps
+// around, so 0 - n is 2^64 - n, and (2^64 - n) % n equals
+// 2^64 mod n.
+//
+// When n is a power of two, threshold is 0 and nothing is
+// ever thrown away.
+//
+std::uint64_t uniformBelow(
+    std::mt19937_64& rng,
+    std::uint64_t n
 )
 {
-    SpiceDouble position[3];
-    SpiceDouble lightTime;
+    if (n == 0)
+    {
+        throw std::invalid_argument(
+            "uniformBelow: n must be at least 1."
+        );
+    }
 
-    spkpos_c(
-        target,
-        et,
-        "J2000",
-        "NONE",
-        "EARTH",
-        position,
-        &lightTime
-    );
+    const std::uint64_t threshold =
+        (std::uint64_t{0} - n) % n;
 
-    return vnorm_c(position);
+    for (;;)
+    {
+        const std::uint64_t x = rng();
+
+        if (x >= threshold)
+        {
+            return x % n;
+        }
+    }
 }
 
 
 // ============================================================
-// 2. REDUCE LARGE CELESTIAL NUMBER
+// 1. ROUND A DISTANCE TO WHOLE KILOMETRES (algorithm v2)
 // ============================================================
 //
-// Some celestial calculations create extremely large numbers.
+// CSPICE returns distances as double values such as
+// 266934430.698832 km. The last few digits can differ by tiny
+// amounts between compilers, CPUs, CSPICE versions or kernel
+// files, and algorithm v1 turned exactly those digits into
+// the seed.
 //
-// This reduces the number to a manageable range.
+// v2 rounds each distance to the nearest whole kilometre
+// first, then only uses whole numbers.
 //
-// IMPORTANT:
-// This is NOT a cryptographic hash.
-// It is only part of the experimental celestial seed method.
+// This makes a platform difference very unlikely to matter,
+// but not impossible: if a distance lands within about
+// 0.0000001 km of a .5 km boundary, a tiny difference can
+// still round it the other way. Pinning the CSPICE version
+// and kernel files (setup_dependencies.ps1) keeps the inputs
+// themselves identical.
 //
-std::uint64_t reduceToSeedRange(
-    long double value
+std::int64_t roundDistanceKm(
+    double distanceKm
 )
 {
-    const long double MODULUS =
-        1000000007.0L;
-
-    const long double reduced =
-        std::fmod(
-            std::fabs(value),
-            MODULUS
+    // Planet distances are positive and far below 1e15 km.
+    // Anything else means the input is broken.
+    if (!std::isfinite(distanceKm) ||
+        distanceKm < 0.0 ||
+        distanceKm > 1.0e15)
+    {
+        throw std::invalid_argument(
+            "roundDistanceKm: distance is not a valid "
+            "planet distance."
         );
+    }
 
     return
-        static_cast<std::uint64_t>(
-            reduced
+        static_cast<std::int64_t>(
+            std::llround(distanceKm)
         );
 }
 
 
 // ============================================================
-// 3. CELESTIAL SEED
+// 2. SPLITMIX64 MIXER
 // ============================================================
 //
-// Current experiment uses:
+// SplitMix64 is a small, published, fully specified function
+// that turns a 64-bit number into a very different-looking
+// 64-bit number. Changing one input bit changes about half of
+// the output bits.
 //
-// Mars distance / Jupiter distance
+// It is NOT cryptography and must never be used as such. It
+// is only used to combine whole numbers into a well-spread
+// seed in a way every compiler computes identically (unsigned
+// 64-bit arithmetic wraps around in a defined way).
 //
-// Then:
+// Constants are from Steele, Lea and Flood (2014), as used in
+// java.util.SplittableRandom.
 //
-// ratio
-//   ↓
-// scale ratio
-//   ↓
-// combine with Mars distance
-//   ↓
-// reduce number
-//   ↓
-// XOR message number
-//   ↓
-// final seed
+std::uint64_t splitmix64(
+    std::uint64_t value
+)
+{
+    std::uint64_t z =
+        value + 0x9E3779B97F4A7C15ULL;
+
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+
+    return z ^ (z >> 31);
+}
+
+
+// ============================================================
+// 3. CELESTIAL SEED (algorithm v2)
+// ============================================================
+//
+// Inputs:
+//
+//   distance1, distance2 : planet distances in km (from CSPICE)
+//   messageNum           : message counter
+//
+// Steps:
+//
+//   km1 = round distance1 to whole km
+//   km2 = round distance2 to whole km
+//     ↓
+//   mix messageNum with a fixed "domain" constant
+//     ↓
+//   mix in km2
+//     ↓
+//   mix in km1
+//     ↓
+//   64-bit seed
+//
+// The domain constant is the 8 ASCII bytes "CDP-v2-s". It
+// keeps these seeds separate from any other place that might
+// mix the same numbers with SplitMix64.
+//
+// v1 used long double arithmetic and fmod, which gave
+// different seeds on different compilers (about 29% of the
+// Phase 2 seeds would change), and only about 32 bits of seed.
+// v2 uses only whole-number operations and a full 64-bit seed.
 //
 std::uint64_t deriveCelestialSeed(
     double distance1,
@@ -125,33 +194,26 @@ std::uint64_t deriveCelestialSeed(
     std::uint64_t messageNum
 )
 {
-    const long double ratio =
-        static_cast<long double>(
-            distance1
-        )
-        /
-        static_cast<long double>(
-            distance2
+    const std::uint64_t DOMAIN_CONSTANT =
+        0x4344502D76322D73ULL;   // "CDP-v2-s"
+
+    const std::uint64_t km1 =
+        static_cast<std::uint64_t>(
+            roundDistanceKm(distance1)
         );
 
-    const long double scaledRatio =
-        ratio * 1000000.0L;
-
-    const long double combined =
-        static_cast<long double>(
-            distance1
-        )
-        *
-        scaledRatio;
-
-    const std::uint64_t celestialValue =
-        reduceToSeedRange(
-            combined
+    const std::uint64_t km2 =
+        static_cast<std::uint64_t>(
+            roundDistanceKm(distance2)
         );
 
-    return
-        celestialValue ^
-        messageNum;
+    std::uint64_t seed =
+        splitmix64(messageNum ^ DOMAIN_CONSTANT);
+
+    seed = splitmix64(km2 ^ seed);
+    seed = splitmix64(km1 ^ seed);
+
+    return seed;
 }
 
 
@@ -513,9 +575,8 @@ std::string encodeMessage(
     //
     std::mt19937_64 randomGenerator(seed);
 
-    std::shuffle(
-        positions.begin(),
-        positions.end(),
+    fisherYatesShuffle(
+        positions,
         randomGenerator
     );
 
@@ -577,9 +638,8 @@ std::string decodeMessage(
 
     std::mt19937_64 randomGenerator(seed);
 
-    std::shuffle(
-        positions.begin(),
-        positions.end(),
+    fisherYatesShuffle(
+        positions,
         randomGenerator
     );
 
