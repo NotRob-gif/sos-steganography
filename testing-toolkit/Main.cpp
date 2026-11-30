@@ -198,6 +198,11 @@ struct ExperimentResult
 
     std::string messageFile;
     std::string encodedFile;
+
+    // "OK", or "ERROR" when the experiment threw an exception.
+    // An ERROR row still appears in the CSV, with the message.
+    std::string status = "OK";
+    std::string errorMessage;
 };
 
 
@@ -1422,7 +1427,9 @@ void writeExperimentCsvHeader(
     file
         << "runtime_ms,"
         << "message_file,"
-        << "encoded_file\n";
+        << "encoded_file,"
+        << "status,"
+        << "error_message\n";
 }
 
 // ------------------------------------------------------------
@@ -1570,6 +1577,10 @@ void writeExperimentCsvRow(
         << csvEscape(r.messageFile)
         << ","
         << csvEscape(r.encodedFile)
+        << ","
+        << r.status
+        << ","
+        << csvEscape(r.errorMessage)
         << "\n";
 }
 
@@ -1753,6 +1764,21 @@ void writeSummary(
         << wrongSeedPasses
         << " / "
         << results.size()
+        << "\n";
+
+    std::size_t errorCount = 0;
+
+    for (const ExperimentResult& r : results)
+    {
+        if (r.status != "OK")
+        {
+            ++errorCount;
+        }
+    }
+
+    file
+        << "Experiments with errors: "
+        << errorCount
         << "\n\n";
 
     file
@@ -2278,10 +2304,23 @@ int main()
             const fs::path coverPath =
                 covers[coverIndex];
 
-            const std::string coverText =
-                cdp::readTextFile(
-                    coverPath
-                );
+            // If the cover cannot be read, every run for it is
+            // recorded as an ERROR row instead of stopping the
+            // whole session.
+            std::string coverText;
+            std::string coverError;
+
+            try
+            {
+                coverText =
+                    cdp::readTextFile(
+                        coverPath
+                    );
+            }
+            catch (const std::exception& error)
+            {
+                coverError = error.what();
+            }
 
             const TextStatistics originalStats =
                 analyzeText(
@@ -2319,316 +2358,344 @@ int main()
                     originalStats;
 
                 // --------------------------------------------
-                // BALANCED MESSAGE LENGTH
+                // RUN THE EXPERIMENT
                 // --------------------------------------------
-
-                const std::size_t bandIndex =
-                    (runNumber - 1) %
-                    lengthBands.size();
-
-                const std::size_t requestedLength =
-                    static_cast<std::size_t>(
-                        randomInRange(
-                            rng,
-                            lengthBands[bandIndex].first,
-                            lengthBands[bandIndex].second
-                        )
-                    );
-
-                const std::string message =
-                    generateUniqueTestMessage(
-                        requestedLength,
-                        rng,
-                        static_cast<std::uint64_t>(
-                            runNumber
-                        )
-                    );
-
-                result.messageLength =
-                    message.size();
-
-                result.payloadBits =
-                    32 +
-                    message.size() * 8;
-
-                if (
-                    result.payloadBits >
-                    originalStats.eligibleCharacters
-                )
+                //
+                // Any exception (for example a cover that is too
+                // small, or a SPICE error) is recorded in this
+                // experiment's row, and the session continues.
+                //
+                try
                 {
-                    throw std::runtime_error(
-                        "Cover capacity failure for " +
-                        coverPath.filename().string() +
-                        ". Eligible positions: " +
-                        std::to_string(
-                            originalStats.eligibleCharacters
-                        ) +
-                        ", bits required: " +
-                        std::to_string(
-                            result.payloadBits
-                        )
-                    );
-                }
+                    if (!coverError.empty())
+                    {
+                        throw std::runtime_error(coverError);
+                    }
 
-                result.capacityUsePercent =
-                    calculatePercent(
-                        result.payloadBits,
-                        originalStats.eligibleCharacters
-                    );
+                    // --------------------------------------------
+                    // BALANCED MESSAGE LENGTH
+                    // --------------------------------------------
 
-                // --------------------------------------------
-                // UNIQUE MESSAGE NUMBER
-                // --------------------------------------------
+                    const std::size_t bandIndex =
+                        (runNumber - 1) %
+                        lengthBands.size();
 
-                for (;;)
-                {
-                    const std::uint64_t candidate =
-                        randomInRange(
-                            rng,
-                            1,
-                            4000000000ULL
+                    const std::size_t requestedLength =
+                        static_cast<std::size_t>(
+                            randomInRange(
+                                rng,
+                                lengthBands[bandIndex].first,
+                                lengthBands[bandIndex].second
+                            )
                         );
+
+                    const std::string message =
+                        generateUniqueTestMessage(
+                            requestedLength,
+                            rng,
+                            static_cast<std::uint64_t>(
+                                runNumber
+                            )
+                        );
+
+                    result.messageLength =
+                        message.size();
+
+                    result.payloadBits =
+                        32 +
+                        message.size() * 8;
 
                     if (
-                        usedMessageNumbers.insert(
-                            candidate
-                        ).second
+                        result.payloadBits >
+                        originalStats.eligibleCharacters
                     )
                     {
-                        result.messageNumber =
-                            candidate;
-
-                        break;
+                        throw std::runtime_error(
+                            "Cover capacity failure for " +
+                            coverPath.filename().string() +
+                            ". Eligible positions: " +
+                            std::to_string(
+                                originalStats.eligibleCharacters
+                            ) +
+                            ", bits required: " +
+                            std::to_string(
+                                result.payloadBits
+                            )
+                        );
                     }
-                }
 
-                // --------------------------------------------
-                // UNIQUE RANDOM DATE/TIME
-                // --------------------------------------------
-
-                result.utcTime =
-                    generateRandomUtcTime(
-                        rng,
-                        usedTimes
-                    );
-
-                const double et =
-                    cdp::utcToEt(
-                        result.utcTime
-                    );
-
-                // --------------------------------------------
-                // ROTATING PLANET PAIR
-                // --------------------------------------------
-
-                const PlanetPair pair =
-                    pairRotator.next();
-
-                result.planet1 =
-                    pair.first;
-
-                result.planet2 =
-                    pair.second;
-
-                result.distance1Km =
-                    cdp::getPlanetDistance(
-                        result.planet1.c_str(),
-                        et
-                    );
-
-                result.distance2Km =
-                    cdp::getPlanetDistance(
-                        result.planet2.c_str(),
-                        et
-                    );
-
-                // --------------------------------------------
-                // DERIVE CELESTIAL SEED
-                // --------------------------------------------
-
-                result.celestialSeed =
-                    cdp::deriveCelestialSeed(
-                        result.distance1Km,
-                        result.distance2Km,
-                        result.messageNumber
-                    );
-
-                // --------------------------------------------
-                // ENCODE
-                // --------------------------------------------
-
-                const std::string encoded =
-                    cdp::encodeMessage(
-                        coverText,
-                        message,
-                        result.celestialSeed
-                    );
-
-                result.encodedStats =
-                    analyzeText(
-                        encoded
-                    );
-
-                result.mutationStats =
-                    analyzeMutations(
-                        coverText,
-                        encoded
-                    );
-
-                result.coverModificationPercent =
-                    calculatePercent(
-                        result.mutationStats.changedCharacters,
-                        originalStats.totalCharacters
-                    );
-
-                result.eligibleModificationPercent =
-                    calculatePercent(
-                        result.mutationStats.changedCharacters,
-                        originalStats.eligibleCharacters
-                    );
-
-                // --------------------------------------------
-                // CORRECT-SEED DECODE TEST
-                // --------------------------------------------
-
-                const std::string recovered =
-                    cdp::decodeMessage(
-                        encoded,
-                        result.celestialSeed
-                    );
-
-                result.decodePass =
-                    recovered ==
-                    message;
-
-                // --------------------------------------------
-                // DETERMINISTIC REPEAT TEST
-                // --------------------------------------------
-
-                const std::string repeatedEncoding =
-                    cdp::encodeMessage(
-                        coverText,
-                        message,
-                        result.celestialSeed
-                    );
-
-                result.deterministicRepeatPass =
-                    repeatedEncoding ==
-                    encoded;
-
-                // --------------------------------------------
-                // NEAR-MISS WRONG-SEED NEGATIVE CONTROLS
-                // --------------------------------------------
-                //
-                // Five seeds that are "almost right":
-                //
-                //   msgnum_plus1 / msgnum_minus1 : messageNum +/- 1
-                //   time_plus1s  / time_minus1s  : one second later/earlier
-                //   planets_swapped              : planet 1 and 2 swapped
-                //
-                // (One second of ephemeris time is used for +/- 1 s.)
-                //
-
-                const std::uint64_t nearMissSeeds[NEAR_MISS_COUNT] =
-                {
-                    cdp::deriveCelestialSeed(
-                        result.distance1Km,
-                        result.distance2Km,
-                        result.messageNumber + 1
-                    ),
-                    cdp::deriveCelestialSeed(
-                        result.distance1Km,
-                        result.distance2Km,
-                        result.messageNumber - 1
-                    ),
-                    cdp::deriveCelestialSeed(
-                        cdp::getPlanetDistance(result.planet1.c_str(), et + 1.0),
-                        cdp::getPlanetDistance(result.planet2.c_str(), et + 1.0),
-                        result.messageNumber
-                    ),
-                    cdp::deriveCelestialSeed(
-                        cdp::getPlanetDistance(result.planet1.c_str(), et - 1.0),
-                        cdp::getPlanetDistance(result.planet2.c_str(), et - 1.0),
-                        result.messageNumber
-                    ),
-                    cdp::deriveCelestialSeed(
-                        result.distance2Km,
-                        result.distance1Km,
-                        result.messageNumber
-                    )
-                };
-
-                result.wrongSeedRejected = true;
-
-                for (std::size_t k = 0; k < NEAR_MISS_COUNT; ++k)
-                {
-                    const NearMissResult nearMiss =
-                        evaluateNearMiss(
-                            NEAR_MISS_KINDS[k],
-                            nearMissSeeds[k],
-                            result.celestialSeed,
-                            encoded,
-                            message
+                    result.capacityUsePercent =
+                        calculatePercent(
+                            result.payloadBits,
+                            originalStats.eligibleCharacters
                         );
 
-                    // A collision recovers the message by
-                    // construction; it is reported, not failed.
-                    if (!nearMiss.seedCollision &&
-                        nearMiss.decodeOutcome == "recovered")
+                    // --------------------------------------------
+                    // UNIQUE MESSAGE NUMBER
+                    // --------------------------------------------
+
+                    for (;;)
                     {
-                        result.wrongSeedRejected = false;
+                        const std::uint64_t candidate =
+                            randomInRange(
+                                rng,
+                                1,
+                                4000000000ULL
+                            );
+
+                        if (
+                            usedMessageNumbers.insert(
+                                candidate
+                            ).second
+                        )
+                        {
+                            result.messageNumber =
+                                candidate;
+
+                            break;
+                        }
                     }
 
-                    result.nearMisses.push_back(nearMiss);
-                }
+                    // --------------------------------------------
+                    // UNIQUE RANDOM DATE/TIME
+                    // --------------------------------------------
 
-                // --------------------------------------------
-                // SAVE MESSAGE + ENCODED SAMPLE
-                // --------------------------------------------
+                    result.utcTime =
+                        generateRandomUtcTime(
+                            rng,
+                            usedTimes
+                        );
 
-                std::ostringstream stem;
+                    const double et =
+                        cdp::utcToEt(
+                            result.utcTime
+                        );
 
-                stem
-                    << "run_"
-                    << std::setw(4)
-                    << std::setfill('0')
-                    << runNumber;
+                    // --------------------------------------------
+                    // ROTATING PLANET PAIR
+                    // --------------------------------------------
 
-                const fs::path messagePath =
-                    messagesFolder /
-                    (
-                        stem.str() +
-                        "_message.txt"
-                    );
+                    const PlanetPair pair =
+                        pairRotator.next();
 
-                const fs::path encodedPath =
-                    encodedFolder /
-                    (
-                        stem.str() +
-                        "_encoded.txt"
-                    );
+                    result.planet1 =
+                        pair.first;
 
-                cdp::writeTextFile(
-                    messagePath,
-                    message
-                );
+                    result.planet2 =
+                        pair.second;
 
-                cdp::writeTextFile(
-                    encodedPath,
-                    encoded
-                );
+                    result.distance1Km =
+                        cdp::getPlanetDistance(
+                            result.planet1.c_str(),
+                            et
+                        );
 
-                result.messageFile =
-                    fs::relative(
+                    result.distance2Km =
+                        cdp::getPlanetDistance(
+                            result.planet2.c_str(),
+                            et
+                        );
+
+                    // --------------------------------------------
+                    // DERIVE CELESTIAL SEED
+                    // --------------------------------------------
+
+                    result.celestialSeed =
+                        cdp::deriveCelestialSeed(
+                            result.distance1Km,
+                            result.distance2Km,
+                            result.messageNumber
+                        );
+
+                    // --------------------------------------------
+                    // ENCODE
+                    // --------------------------------------------
+
+                    const std::string encoded =
+                        cdp::encodeMessage(
+                            coverText,
+                            message,
+                            result.celestialSeed
+                        );
+
+                    result.encodedStats =
+                        analyzeText(
+                            encoded
+                        );
+
+                    result.mutationStats =
+                        analyzeMutations(
+                            coverText,
+                            encoded
+                        );
+
+                    result.coverModificationPercent =
+                        calculatePercent(
+                            result.mutationStats.changedCharacters,
+                            originalStats.totalCharacters
+                        );
+
+                    result.eligibleModificationPercent =
+                        calculatePercent(
+                            result.mutationStats.changedCharacters,
+                            originalStats.eligibleCharacters
+                        );
+
+                    // --------------------------------------------
+                    // CORRECT-SEED DECODE TEST
+                    // --------------------------------------------
+
+                    const std::string recovered =
+                        cdp::decodeMessage(
+                            encoded,
+                            result.celestialSeed
+                        );
+
+                    result.decodePass =
+                        recovered ==
+                        message;
+
+                    // --------------------------------------------
+                    // DETERMINISTIC REPEAT TEST
+                    // --------------------------------------------
+
+                    const std::string repeatedEncoding =
+                        cdp::encodeMessage(
+                            coverText,
+                            message,
+                            result.celestialSeed
+                        );
+
+                    result.deterministicRepeatPass =
+                        repeatedEncoding ==
+                        encoded;
+
+                    // --------------------------------------------
+                    // NEAR-MISS WRONG-SEED NEGATIVE CONTROLS
+                    // --------------------------------------------
+                    //
+                    // Five seeds that are "almost right":
+                    //
+                    //   msgnum_plus1 / msgnum_minus1 : messageNum +/- 1
+                    //   time_plus1s  / time_minus1s  : one second later/earlier
+                    //   planets_swapped              : planet 1 and 2 swapped
+                    //
+                    // (One second of ephemeris time is used for +/- 1 s.)
+                    //
+
+                    const std::uint64_t nearMissSeeds[NEAR_MISS_COUNT] =
+                    {
+                        cdp::deriveCelestialSeed(
+                            result.distance1Km,
+                            result.distance2Km,
+                            result.messageNumber + 1
+                        ),
+                        cdp::deriveCelestialSeed(
+                            result.distance1Km,
+                            result.distance2Km,
+                            result.messageNumber - 1
+                        ),
+                        cdp::deriveCelestialSeed(
+                            cdp::getPlanetDistance(result.planet1.c_str(), et + 1.0),
+                            cdp::getPlanetDistance(result.planet2.c_str(), et + 1.0),
+                            result.messageNumber
+                        ),
+                        cdp::deriveCelestialSeed(
+                            cdp::getPlanetDistance(result.planet1.c_str(), et - 1.0),
+                            cdp::getPlanetDistance(result.planet2.c_str(), et - 1.0),
+                            result.messageNumber
+                        ),
+                        cdp::deriveCelestialSeed(
+                            result.distance2Km,
+                            result.distance1Km,
+                            result.messageNumber
+                        )
+                    };
+
+                    result.wrongSeedRejected = true;
+
+                    for (std::size_t k = 0; k < NEAR_MISS_COUNT; ++k)
+                    {
+                        const NearMissResult nearMiss =
+                            evaluateNearMiss(
+                                NEAR_MISS_KINDS[k],
+                                nearMissSeeds[k],
+                                result.celestialSeed,
+                                encoded,
+                                message
+                            );
+
+                        // A collision recovers the message by
+                        // construction; it is reported, not failed.
+                        if (!nearMiss.seedCollision &&
+                            nearMiss.decodeOutcome == "recovered")
+                        {
+                            result.wrongSeedRejected = false;
+                        }
+
+                        result.nearMisses.push_back(nearMiss);
+                    }
+
+                    // --------------------------------------------
+                    // SAVE MESSAGE + ENCODED SAMPLE
+                    // --------------------------------------------
+
+                    std::ostringstream stem;
+
+                    stem
+                        << "run_"
+                        << std::setw(4)
+                        << std::setfill('0')
+                        << runNumber;
+
+                    const fs::path messagePath =
+                        messagesFolder /
+                        (
+                            stem.str() +
+                            "_message.txt"
+                        );
+
+                    const fs::path encodedPath =
+                        encodedFolder /
+                        (
+                            stem.str() +
+                            "_encoded.txt"
+                        );
+
+                    cdp::writeTextFile(
                         messagePath,
-                        sessionFolder
-                    ).generic_string();
+                        message
+                    );
 
-                result.encodedFile =
-                    fs::relative(
+                    cdp::writeTextFile(
                         encodedPath,
-                        sessionFolder
-                    ).generic_string();
+                        encoded
+                    );
+
+                    result.messageFile =
+                        fs::relative(
+                            messagePath,
+                            sessionFolder
+                        ).generic_string();
+
+                    result.encodedFile =
+                        fs::relative(
+                            encodedPath,
+                            sessionFolder
+                        ).generic_string();
+                }
+                catch (const std::exception& error)
+                {
+                    result.status = "ERROR";
+                    result.errorMessage = error.what();
+                    result.decodePass = false;
+                    result.deterministicRepeatPass = false;
+                    result.wrongSeedRejected = false;
+
+                    std::cout
+                        << "Run " << runNumber << " (" << result.coverFile
+                        << ") ERROR: " << error.what() << "\n";
+                }
 
                 // --------------------------------------------
                 // RUNTIME
@@ -2727,12 +2794,18 @@ int main()
         std::size_t decodePasses = 0;
         std::size_t repeatPasses = 0;
         std::size_t wrongSeedPasses = 0;
+        std::size_t errorCount = 0;
 
         for (
             const ExperimentResult& result :
             results
         )
         {
+            if (result.status != "OK")
+            {
+                ++errorCount;
+            }
+
             if (result.decodePass)
             {
                 ++decodePasses;
@@ -2789,6 +2862,11 @@ int main()
             << "\n";
 
         std::cout
+            << "Experiments with errors:     "
+            << errorCount
+            << "\n";
+
+        std::cout
             << "\nResearch database created at:\n"
             << sessionFolder.string()
             << "\n";
@@ -2813,10 +2891,14 @@ int main()
 
         cdp::unloadAllKernels();
 
+        // Exit code 1 if anything failed, so scripts can tell.
         if (
+            errorCount != 0 ||
             decodePasses !=
                 results.size() ||
             repeatPasses !=
+                results.size() ||
+            wrongSeedPasses !=
                 results.size()
         )
         {

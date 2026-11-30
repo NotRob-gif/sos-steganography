@@ -47,7 +47,7 @@ Working rules:
 ### M2: tests and robustness (#3, #9, #10, #11, README items). Branch `m2-robustness`, tag `v2.1`
 - [x] CSPICE errors become C++ exceptions (`cdp::initSpiceErrors`, `loadKernel`, `utcToEt`, `getPlanetDistance`, `unloadAllKernels`); Main and the toolkit no longer call CSPICE directly. CSPICE integration tests (`tests/test_spice.cpp`) run in the VS project only; 6/6 pass.
 - [x] Near-miss wrong seeds (messageNum +/-1, time +/-1 s, planets swapped) with bit-error rate and seed-collision reporting; `cdp::extractBits`; `catch (...)` and the dead `++wrongSeed` branch removed. Seed 2672600482584227309: all 2,499 non-colliding near misses have BER 46.7-53.6% (mean ~49.8%), none recovered the message; 1 collision in 2,500 (time_minus1s, run 154, Mercury/Jupiter 2033 AUG 26 02:47:47 UTC).
-- [ ] Failures recorded as ERROR rows instead of aborting; nonzero exit code on any failure.
+- [x] Failures recorded as ERROR rows (`status`, `error_message` columns) instead of aborting; exit code 1 on any error or failed check. Forced-failure check: 100 covers + 1 tiny cover, 2 runs each -> 2 ERROR rows, 200 OK rows all passing, exit 1. Normal run unchanged (byte-identical).
 - [ ] Phase 1 compares two encodings made in the same run.
 - [ ] Command-line arguments (`cdp_cli.h`) for Main and the toolkit.
 - [ ] Rename `secret.txt` to `sample_message.txt`; README and toolkit README updates.
