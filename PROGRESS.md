@@ -38,7 +38,7 @@ Working rules:
 - [x] GitHub Actions workflow (push to main + manual only).
 - [x] Pinned SHA-256 checks in `setup_dependencies.ps1` (cspice.zip N0067 `98d60b81…17625dc`, both kernels; existing kernels are checked too; tested with installed, fresh and corrupted files).
 - [x] Full-precision distances and rounded-km columns in the CSV.
-- [ ] Rerun Phase 2 as `results/phase2_v2_*`; recompute all seeds from the CSV.
+- [x] Rerun Phase 2 as `results/phase2_v2_*` (500/500 on all three checks; two runs byte-identical; all 500 seeds recomputed from the CSV by `tools/verify_phase2_seeds.py`).
 - [ ] Regenerate `encoded_cover_msg1/2.txt` with v2.
 - [ ] README "Algorithm versions" section.
 
