@@ -1,0 +1,77 @@
+# CDP Progress Log
+
+This file tracks the remaining roadmap so work can resume at any point.
+It is updated in the same commit as each step.
+
+## How to resume
+
+1. Check `git branch --show-current` and the **Current status** below.
+2. Make sure dependencies exist: run `setup_dependencies.ps1` if `cspice/` or `kernels/` is missing.
+3. Build: `MSBuild CDP-Experiment.slnx -p:Configuration=Release -p:Platform=x64`.
+4. Continue with the first unchecked step of the current milestone.
+
+Working rules:
+- One branch per milestone, cut from `main`; commit after each step.
+- Before merging: Release and Debug builds, all tests, the milestone's checks, clean `git status`.
+- Merge with `--no-ff` and an annotated tag. Never push (the owner pushes from GitHub Desktop).
+- If a check fails or a decision belongs to the owner: stop and write a summary here.
+- Never change an algorithm just to make a check pass.
+
+## Current status
+
+- **Milestone:** M1, portable algorithm v2 (next)
+- **Branch:** `main`
+- **Last tag:** `phase2-v1`
+
+## Milestones
+
+### M0: merge the refactor (done)
+- [x] Merged `refactor/cdp-core` into `main` with `--no-ff` (merge commit `b44fdf6`).
+- [x] Verified on `main`: Release and Debug builds pass, Phase 1 output identical to baseline, toolkit run (seed `2672600482584227309`) identical to baseline and to `results/phase2_500_experiments.csv` (all columns except `runtime_ms`, plus all 1,000 message and encoded files).
+- [x] Tagged `phase2-v1` on the merge commit.
+
+### M1: portable algorithm v2 (#1, #2, #5, #14, #15). Branch `m1-portable-v2`, tag `v2.0`
+- [ ] Bounded draw `uniformBelow` (threshold `(0 - n) % n`) and Fisher-Yates shuffle replace `std::shuffle` and `uniform_int_distribution`.
+- [ ] Integer seed derivation: `llround` km + SplitMix64.
+- [ ] Toolkit session generation uses `uniformBelow`.
+- [ ] CDP-Tests project with golden vectors (no kernels needed); `getPlanetDistance` moved to `cdp_celestial.cpp`.
+- [ ] GitHub Actions workflow (push to main + manual only).
+- [ ] Pinned SHA-256 checks in `setup_dependencies.ps1`.
+- [ ] Full-precision distances and rounded-km columns in the CSV.
+- [ ] Rerun Phase 2 as `results/phase2_v2_*`; recompute all seeds from the CSV.
+- [ ] Regenerate `encoded_cover_msg1/2.txt` with v2.
+- [ ] README "Algorithm versions" section.
+
+### M2: tests and robustness (#3, #9, #10, #11, README items). Branch `m2-robustness`, tag `v2.1`
+Not started.
+
+### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1`
+Not started.
+
+### M4: Phase 4 encryption (#6). Branch `m4-encryption`, tag `phase4-v1`
+Not started.
+
+### M5: wrap-up. Branch `m5-docs`, tag `v1.0`
+Not started.
+
+## Decisions
+
+Confirmed by the owner:
+- Crypto library: OpenSSL 3.5+ via VS's bundled vcpkg, pinned in `vcpkg.json`.
+- Phase 4 framing: fixed 640-byte encrypted frame, no plaintext length header.
+- KEM transport: one-time handshake; the ML-KEM ciphertext travels out-of-band.
+- Phase 3 dataset: commit the cleaned Project Gutenberg covers plus script and manifest.
+- No messageNum reuse per shared secret (sender-side ledger, tested).
+- CI runs only on pushes to `main` and manual runs; from M4 on it installs pinned OpenSSL via vcpkg.
+- Gutenberg downloads follow the robot policy (mirror, rate-limited).
+
+Made during implementation:
+- Test framework: a small hand-written `CHECK` macro, no dependency.
+- Detector: C++ logistic regression, commented.
+- v1 algorithm is removed from the code once v2 lands; tag `phase2-v1` preserves it.
+- Cross-platform: MSVC is the only local compiler (no clang-cl, no WSL); other platforms are covered by CI after a push to `main`.
+
+## Environment notes
+- Visual Studio 18 Community, MSBuild at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe`, platform toolset v145.
+- CSPICE N0067. Kernel SHA-256: `de440.bsp` `a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5`, `naif0012.tls` `678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b`.
+- Known harmless linker warning: `LNK4098 LIBCMT` (CSPICE uses the static C runtime).
