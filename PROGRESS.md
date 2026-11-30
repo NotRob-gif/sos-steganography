@@ -19,9 +19,9 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M2, tests and robustness (in progress)
-- **Branch:** `m2-robustness`
-- **Last tag:** `v2.0`
+- **Milestone:** M3, Phase 3 CDP-Detector v0.1 (next)
+- **Branch:** `main`
+- **Last tag:** `v2.1`
 
 ## Milestones
 
@@ -44,7 +44,7 @@ Working rules:
 - [x] Pre-merge verification: Debug and Release rebuilds with no new warnings; CDP-Tests 2110/2110 (MSBuild Debug, Release, and CMake); Phase 1 SUCCESS (2.3034%); toolkit 500/500 on all checks, two runs byte-identical and identical to `results/phase2_v2_experiments.csv`; 500/500 seeds recomputed; clean tree.
 - [ ] CI on GCC/Clang: runs after the owner pushes `main`.
 
-### M2: tests and robustness (#3, #9, #10, #11, README items). Branch `m2-robustness`, tag `v2.1`
+### M2: tests and robustness (#3, #9, #10, #11, README items). Branch `m2-robustness`, tag `v2.1` (done)
 - [x] CSPICE errors become C++ exceptions (`cdp::initSpiceErrors`, `loadKernel`, `utcToEt`, `getPlanetDistance`, `unloadAllKernels`); Main and the toolkit no longer call CSPICE directly. CSPICE integration tests (`tests/test_spice.cpp`) run in the VS project only; 6/6 pass.
 - [x] Near-miss wrong seeds (messageNum +/-1, time +/-1 s, planets swapped) with bit-error rate and seed-collision reporting; `cdp::extractBits`; `catch (...)` and the dead `++wrongSeed` branch removed. Seed 2672600482584227309: all 2,499 non-colliding near misses have BER 46.7-53.6% (mean ~49.8%), none recovered the message; 1 collision in 2,500 (time_minus1s, run 154, Mercury/Jupiter 2033 AUG 26 02:47:47 UTC).
 - [x] Failures recorded as ERROR rows (`status`, `error_message` columns) instead of aborting; exit code 1 on any error or failed check. Forced-failure check: 100 covers + 1 tiny cover, 2 runs each -> 2 ERROR rows, 200 OK rows all passing, exit 1. Normal run unchanged (byte-identical).
@@ -52,7 +52,7 @@ Working rules:
 - [x] Command-line arguments (`cdp_cli.h`, header-only, tested in CDP-Tests). Main: `--date --planets --message-num --compare-with --message-file --cover --kernels --help` (named `--message-file` instead of the plan's `--secret`, since the file is being renamed to sample_message.txt). Toolkit: `--project --runs --seed --out --help`; no arguments keeps the prompts. CLI and interactive toolkit runs are byte-identical.
 - [x] Renamed `secret.txt` to `sample_message.txt`; README (quick start with CLI, near-miss controls, ERROR rows, repository structure) and toolkit README updated.
 - [x] `results/phase2_v2_*` regenerated with near-miss and status columns (45 existing columns unchanged; 500/500 seeds recomputed); README near-miss table.
-- [ ] Pre-merge verification (builds, tests, Phase 1 + options, toolkit x2 vs committed CSV, forced failure, clean tree).
+- [x] Pre-merge verification: Debug/Release rebuilds with no new warnings; CDP-Tests 2145/2145 (incl. 6 CSPICE tests) in Debug and Release, CMake build passes; Phase 1 SUCCESS and option checks (custom run, --help, typo, unknown SPICE body); toolkit two runs byte-identical and identical to `results/phase2_v2_experiments.csv`, near misses all in range; forced failure gives 1 ERROR row of 101 and exit 1; clean tree.
 
 ### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1`
 Not started.
@@ -79,6 +79,7 @@ Made during implementation:
 - Detector: C++ logistic regression, commented.
 - v1 algorithm is removed from the code once v2 lands; tag `phase2-v1` preserves it.
 - Golden vectors come from an independent Python reference (`tests/golden/make_golden.py`), not from the C++ output. It checks MT19937-64 against the C++ standard's conformance value and agrees with the C++ Phase 1 seed (2565363011890479196).
+- Near-miss seed collisions were much rarer than expected (1 of 2,500; time -1 s only), because most planet distances change by several km per second. Reported as measured; rounding unchanged.
 - Cross-platform: MSVC is the only local compiler (no clang-cl, no WSL); other platforms are covered by CI after a push to `main`.
 
 ## Environment notes
