@@ -148,6 +148,16 @@ namespace cdp
         std::uint64_t seed
     );
 
+    // Embeds raw bits (each 0 or 1) at the positions chosen by
+    // "seed", with no length header. encodeMessage uses it after
+    // adding the header; fixed-size frames use it directly.
+    // Throws if the cover has too few eligible positions.
+    std::string encodeBits(
+        const std::string& coverText,
+        const std::vector<int>& bits,
+        std::uint64_t seed
+    );
+
     // Reads "count" raw bits at the positions chosen by "seed",
     // without parsing a length header. Used by the toolkit's
     // negative controls to measure the bit-error rate of a

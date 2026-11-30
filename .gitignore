@@ -40,3 +40,9 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 *.tmp
+
+# Phase 3: cached raw Gutenberg downloads (rebuilt by tools/build_gutenberg_dataset.py)
+dataset/gutenberg-raw/
+
+# CDP-Detector output (copy final results to results/)
+detector_results/

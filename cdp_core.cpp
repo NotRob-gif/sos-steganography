@@ -540,15 +540,40 @@ int readBit(char character)
 // The shuffled position order is our current implementation
 // of DYSLEXIC JITTER.
 //
+// encodeMessage adds the 32-bit length header and then hands
+// the bits to encodeBits, which does the embedding.
+//
 std::string encodeMessage(
     const std::string& coverText,
     const std::string& message,
     std::uint64_t seed
 )
 {
-    std::vector<int> bits =
-        messageToBits(message);
+    return encodeBits(
+        coverText,
+        messageToBits(message),
+        seed
+    );
+}
 
+
+// ============================================================
+// 11b. ENCODE RAW BITS INTO COVER TEXT
+// ============================================================
+//
+// Writes any sequence of bits (each 0 or 1) at the positions
+// chosen by the seed. No length header is added.
+//
+// Used by encodeMessage (which adds the header itself) and by
+// fixed-size frames, where the receiver already knows how many
+// bits to read (Phase 4).
+//
+std::string encodeBits(
+    const std::string& coverText,
+    const std::vector<int>& bits,
+    std::uint64_t seed
+)
+{
     std::vector<std::size_t> positions =
         findEligiblePositions(
             coverText
