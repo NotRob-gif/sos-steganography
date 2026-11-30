@@ -147,4 +147,15 @@ namespace cdp
         const std::string& encodedText,
         std::uint64_t seed
     );
+
+    // Reads "count" raw bits at the positions chosen by "seed",
+    // without parsing a length header. Used by the toolkit's
+    // negative controls to measure the bit-error rate of a
+    // wrong seed. Throws if there are fewer eligible positions
+    // than "count".
+    std::vector<int> extractBits(
+        const std::string& text,
+        std::uint64_t seed,
+        std::size_t count
+    );
 }

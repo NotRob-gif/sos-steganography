@@ -746,4 +746,58 @@ std::string decodeMessage(
     return recovered;
 }
 
+// ============================================================
+// 13. EXTRACT RAW BITS (for negative controls)
+// ============================================================
+//
+// Reads "count" bits at the positions chosen by "seed", without
+// interpreting them as a length header or message.
+//
+// decodeMessage() stops as soon as the 32-bit length header
+// looks wrong, so a wrong seed is usually "rejected" before any
+// message bits are read. That says very little about how well
+// the placement hides the message. With extractBits we can read
+// the same number of bits as the real message and count how many
+// differ (the bit-error rate). For a seed that shares nothing
+// with the real one, roughly half the bits should differ.
+//
+std::vector<int> extractBits(
+    const std::string& text,
+    std::uint64_t seed,
+    std::size_t count
+)
+{
+    std::vector<std::size_t> positions =
+        findEligiblePositions(text);
+
+    if (count > positions.size())
+    {
+        throw std::runtime_error(
+            "extractBits: the text has fewer eligible "
+            "positions than requested bits."
+        );
+    }
+
+    // Same dyslexic jitter as encodeMessage / decodeMessage.
+    std::mt19937_64 randomGenerator(seed);
+
+    fisherYatesShuffle(
+        positions,
+        randomGenerator
+    );
+
+    std::vector<int> bits;
+    bits.reserve(count);
+
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        bits.push_back(
+            readBit(text[positions[i]])
+        );
+    }
+
+    return bits;
+}
+
+
 } // namespace cdp

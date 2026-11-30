@@ -116,6 +116,46 @@ struct PlanetPair
     std::string second;
 };
 
+// ------------------------------------------------------------
+// One "near-miss" wrong seed.
+//
+// A near miss is what a receiver (or attacker) would get by
+// being almost right: one message number off, one second off,
+// or the two planets in the wrong order.
+// ------------------------------------------------------------
+struct NearMissResult
+{
+    std::string kind;              // e.g. "msgnum_plus1"
+    std::uint64_t seed = 0;
+
+    // The near-miss inputs produced exactly the real seed.
+    // Then decoding works by construction (bit-error rate 0),
+    // so these are counted separately, not as failures.
+    bool seedCollision = false;
+
+    // Percentage of message bits (after the 32-bit header) that
+    // differ when read with this seed. Expected to be near 50%.
+    double bitErrorRatePercent = 0.0;
+
+    // What decodeMessage() did with this seed:
+    //   "header_rejected" - threw because the header was invalid
+    //   "wrong_message"   - returned something else
+    //   "recovered"       - returned the original message
+    std::string decodeOutcome;
+};
+
+// The five near-miss kinds tested for every experiment, in CSV order.
+const char* const NEAR_MISS_KINDS[] =
+{
+    "msgnum_plus1",
+    "msgnum_minus1",
+    "time_plus1s",
+    "time_minus1s",
+    "planets_swapped"
+};
+
+const std::size_t NEAR_MISS_COUNT = 5;
+
 struct ExperimentResult
 {
     std::size_t runNumber = 0;
@@ -135,7 +175,9 @@ struct ExperimentResult
     double distance2Km = 0.0;
 
     std::uint64_t celestialSeed = 0;
-    std::uint64_t wrongSeed = 0;
+
+    // One entry per NEAR_MISS_KINDS, in the same order.
+    std::vector<NearMissResult> nearMisses;
 
     TextStatistics originalStats;
     TextStatistics encodedStats;
@@ -147,6 +189,9 @@ struct ExperimentResult
 
     bool decodePass = false;
     bool deterministicRepeatPass = false;
+
+    // True when no non-colliding near-miss seed recovered the
+    // original message.
     bool wrongSeedRejected = false;
 
     double runtimeMilliseconds = 0.0;
@@ -1117,33 +1162,93 @@ private:
 
 
 // ============================================================
-// WRONG-SEED TEST
+// NEAR-MISS WRONG-SEED TEST
 // ============================================================
-
-bool wrongSeedFailsToRecover(
+//
+// Measures one near-miss seed against the real encoding:
+//
+// 1. Seed collision?  If the near-miss inputs give exactly the
+//    real seed, record that and stop (BER 0 by construction).
+//
+// 2. Bit-error rate.  Read as many raw bits as the real payload
+//    with cdp::extractBits and count how many of the MESSAGE
+//    bits (after the 32-bit header) differ.
+//
+// 3. Decode outcome.  Try cdp::decodeMessage and record whether
+//    it rejected the header, returned a wrong message, or
+//    recovered the original.
+//
+// Only std::runtime_error (CDP's "this does not decode" error)
+// is caught. Anything else is a real bug and is not hidden.
+//
+NearMissResult evaluateNearMiss(
+    const std::string& kind,
+    std::uint64_t nearMissSeed,
+    std::uint64_t realSeed,
     const std::string& encodedText,
-    const std::string& originalMessage,
-    std::uint64_t wrongSeed
+    const std::string& originalMessage
 )
 {
+    NearMissResult result;
+
+    result.kind = kind;
+    result.seed = nearMissSeed;
+
+    if (nearMissSeed == realSeed)
+    {
+        result.seedCollision = true;
+        result.bitErrorRatePercent = 0.0;
+        result.decodeOutcome = "recovered";
+        return result;
+    }
+
+    const std::vector<int> expectedBits =
+        cdp::messageToBits(originalMessage);
+
+    const std::vector<int> readBits =
+        cdp::extractBits(
+            encodedText,
+            nearMissSeed,
+            expectedBits.size()
+        );
+
+    // Message bits only: the header is mostly zeros and would
+    // distort the rate.
+    std::size_t differing = 0;
+    std::size_t compared = 0;
+
+    for (std::size_t i = 32; i < expectedBits.size(); ++i)
+    {
+        ++compared;
+
+        if (readBits[i] != expectedBits[i])
+        {
+            ++differing;
+        }
+    }
+
+    result.bitErrorRatePercent =
+        calculatePercent(differing, compared);
+
     try
     {
-        const std::string recovered =
+        const std::string decoded =
             cdp::decodeMessage(
                 encodedText,
-                wrongSeed
+                nearMissSeed
             );
 
-        return
-            recovered !=
-            originalMessage;
+        result.decodeOutcome =
+            decoded == originalMessage
+            ? "recovered"
+            : "wrong_message";
     }
-    catch (...)
+    catch (const std::runtime_error&)
     {
-        // A wrong seed producing an invalid header / payload
-        // counts as successfully rejecting the wrong seed.
-        return true;
+        result.decodeOutcome = "header_rejected";
     }
+
+    return result;
 }
 
 
@@ -1270,7 +1375,6 @@ void writeExperimentCsvHeader(
         << "distance_1_km_rounded,"
         << "distance_2_km_rounded,"
         << "celestial_seed,"
-        << "wrong_seed,"
         << "cover_characters,"
         << "cover_words,"
         << "eligible_positions,"
@@ -1299,7 +1403,23 @@ void writeExperimentCsvHeader(
         << "encoded_eligible_entropy,"
         << "decode_pass,"
         << "deterministic_repeat_pass,"
-        << "wrong_seed_rejected,"
+        << "wrong_seed_rejected,";
+
+    // Four columns per near-miss kind, e.g.
+    // nm_msgnum_plus1_seed, nm_msgnum_plus1_collision,
+    // nm_msgnum_plus1_ber_percent, nm_msgnum_plus1_outcome
+    for (const char* kind : NEAR_MISS_KINDS)
+    {
+        const std::string prefix = std::string("nm_") + kind;
+
+        file
+            << prefix << "_seed,"
+            << prefix << "_collision,"
+            << prefix << "_ber_percent,"
+            << prefix << "_outcome,";
+    }
+
+    file
         << "runtime_ms,"
         << "message_file,"
         << "encoded_file\n";
@@ -1356,8 +1476,6 @@ void writeExperimentCsvRow(
         << cdp::roundDistanceKm(r.distance2Km)
         << ","
         << r.celestialSeed
-        << ","
-        << r.wrongSeed
         << ","
         << r.originalStats.totalCharacters
         << ","
@@ -1424,7 +1542,29 @@ void writeExperimentCsvRow(
             ? "PASS"
             : "FAIL"
         )
-        << ","
+        << ",";
+
+    // Near-miss columns. Rows without near-miss results (for
+    // example an experiment that failed early) get empty cells.
+    for (std::size_t k = 0; k < NEAR_MISS_COUNT; ++k)
+    {
+        if (k < r.nearMisses.size())
+        {
+            const NearMissResult& nm = r.nearMisses[k];
+
+            file
+                << nm.seed << ","
+                << (nm.seedCollision ? "true" : "false") << ","
+                << nm.bitErrorRatePercent << ","
+                << nm.decodeOutcome << ",";
+        }
+        else
+        {
+            file << ",,,,";
+        }
+    }
+
+    file
         << r.runtimeMilliseconds
         << ","
         << csvEscape(r.messageFile)
@@ -1660,6 +1800,84 @@ void writeSummary(
             runtimes
         )
         << "\n";
+
+    // --------------------------------------------------------
+    // NEAR-MISS WRONG SEEDS
+    // --------------------------------------------------------
+    //
+    // For each kind: how often the near miss produced the real
+    // seed (a collision), and the bit-error rate (BER) of the
+    // others. A placement that hides the message well should
+    // give about 50%; the check range is 40-60%.
+    //
+    file
+        << "\nNEAR-MISS WRONG SEEDS\n"
+        << "------------------------------------------\n"
+        << "BER = percentage of message bits that differ when read with the near-miss seed.\n"
+        << "Collisions (near miss gives the real seed) are reported separately and excluded from BER.\n\n";
+
+    std::size_t totalOutsideRange = 0;
+    std::size_t totalRecovered = 0;
+
+    for (std::size_t k = 0; k < NEAR_MISS_COUNT; ++k)
+    {
+        std::size_t tested = 0;
+        std::size_t collisions = 0;
+        std::size_t outsideRange = 0;
+        std::size_t recoveredMessages = 0;
+        std::vector<double> rates;
+
+        for (const ExperimentResult& r : results)
+        {
+            if (k >= r.nearMisses.size())
+            {
+                continue;
+            }
+
+            const NearMissResult& nm = r.nearMisses[k];
+            ++tested;
+
+            if (nm.seedCollision)
+            {
+                ++collisions;
+                continue;
+            }
+
+            rates.push_back(nm.bitErrorRatePercent);
+
+            if (nm.bitErrorRatePercent < 40.0 || nm.bitErrorRatePercent > 60.0)
+            {
+                ++outsideRange;
+            }
+
+            if (nm.decodeOutcome == "recovered")
+            {
+                ++recoveredMessages;
+            }
+        }
+
+        totalOutsideRange += outsideRange;
+        totalRecovered += recoveredMessages;
+
+        const double minRate =
+            rates.empty() ? 0.0 : *std::min_element(rates.begin(), rates.end());
+        const double maxRate =
+            rates.empty() ? 0.0 : *std::max_element(rates.begin(), rates.end());
+
+        file
+            << NEAR_MISS_KINDS[k] << ":\n"
+            << "  tested: " << tested << "\n"
+            << "  seed collisions: " << collisions
+            << " (" << calculatePercent(collisions, tested) << "%)\n"
+            << "  BER mean / min / max (%): "
+            << mean(rates) << " / " << minRate << " / " << maxRate << "\n"
+            << "  BER outside 40-60%: " << outsideRange << "\n"
+            << "  original message recovered (non-collision): " << recoveredMessages << "\n";
+    }
+
+    file
+        << "\nAll near misses: BER outside 40-60%: " << totalOutsideRange
+        << ", messages recovered without a collision: " << totalRecovered << "\n";
 
     file
         << "\nNOTES\n"
@@ -2299,27 +2517,70 @@ int main()
                     encoded;
 
                 // --------------------------------------------
-                // WRONG-SEED NEGATIVE CONTROL
+                // NEAR-MISS WRONG-SEED NEGATIVE CONTROLS
                 // --------------------------------------------
+                //
+                // Five seeds that are "almost right":
+                //
+                //   msgnum_plus1 / msgnum_minus1 : messageNum +/- 1
+                //   time_plus1s  / time_minus1s  : one second later/earlier
+                //   planets_swapped              : planet 1 and 2 swapped
+                //
+                // (One second of ephemeris time is used for +/- 1 s.)
+                //
 
-                result.wrongSeed =
-                    result.celestialSeed ^
-                    0xA5A5A5A5A5A5A5A5ULL;
-
-                if (
-                    result.wrongSeed ==
-                    result.celestialSeed
-                )
+                const std::uint64_t nearMissSeeds[NEAR_MISS_COUNT] =
                 {
-                    ++result.wrongSeed;
-                }
+                    cdp::deriveCelestialSeed(
+                        result.distance1Km,
+                        result.distance2Km,
+                        result.messageNumber + 1
+                    ),
+                    cdp::deriveCelestialSeed(
+                        result.distance1Km,
+                        result.distance2Km,
+                        result.messageNumber - 1
+                    ),
+                    cdp::deriveCelestialSeed(
+                        cdp::getPlanetDistance(result.planet1.c_str(), et + 1.0),
+                        cdp::getPlanetDistance(result.planet2.c_str(), et + 1.0),
+                        result.messageNumber
+                    ),
+                    cdp::deriveCelestialSeed(
+                        cdp::getPlanetDistance(result.planet1.c_str(), et - 1.0),
+                        cdp::getPlanetDistance(result.planet2.c_str(), et - 1.0),
+                        result.messageNumber
+                    ),
+                    cdp::deriveCelestialSeed(
+                        result.distance2Km,
+                        result.distance1Km,
+                        result.messageNumber
+                    )
+                };
 
-                result.wrongSeedRejected =
-                    wrongSeedFailsToRecover(
-                        encoded,
-                        message,
-                        result.wrongSeed
-                    );
+                result.wrongSeedRejected = true;
+
+                for (std::size_t k = 0; k < NEAR_MISS_COUNT; ++k)
+                {
+                    const NearMissResult nearMiss =
+                        evaluateNearMiss(
+                            NEAR_MISS_KINDS[k],
+                            nearMissSeeds[k],
+                            result.celestialSeed,
+                            encoded,
+                            message
+                        );
+
+                    // A collision recovers the message by
+                    // construction; it is reported, not failed.
+                    if (!nearMiss.seedCollision &&
+                        nearMiss.decodeOutcome == "recovered")
+                    {
+                        result.wrongSeedRejected = false;
+                    }
+
+                    result.nearMisses.push_back(nearMiss);
+                }
 
                 // --------------------------------------------
                 // SAVE MESSAGE + ENCODED SAMPLE

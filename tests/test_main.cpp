@@ -326,6 +326,34 @@ static void testLineEndingsDoNotMatter()
     CHECK(cdp::decodeMessage(toCrlf(encodedLf), golden::ENCODE_SEED) == message);
 }
 
+static void testExtractBits()
+{
+    const std::string encoded = golden::COVER_SMALL_ENCODED;
+    const std::vector<int> expected = cdp::messageToBits(golden::ENCODE_MESSAGE);
+
+    // With the right seed, the raw bits are exactly the payload.
+    CHECK(cdp::extractBits(encoded, golden::ENCODE_SEED, expected.size()) == expected);
+
+    // With a different seed, a good share of the bits differ.
+    const std::vector<int> wrong =
+        cdp::extractBits(encoded, golden::ENCODE_SEED + 1, expected.size());
+
+    std::size_t differing = 0;
+
+    for (std::size_t i = 0; i < expected.size(); ++i)
+    {
+        if (wrong[i] != expected[i])
+        {
+            ++differing;
+        }
+    }
+
+    CHECK(differing > expected.size() / 5);
+
+    // Asking for more bits than there are positions throws.
+    CHECK_THROWS(cdp::extractBits(encoded, 1, 100000));
+}
+
 static void testCapacityAndWrongSeed()
 {
     const std::string cover = golden::COVER_SMALL;
@@ -378,6 +406,7 @@ int main()
     runTest("full encode matches golden output", testGoldenEncode);
     runTest("encoding keeps positions, case and other bytes", testEncodeProperties);
     runTest("LF and CRLF covers decode identically", testLineEndingsDoNotMatter);
+    runTest("extractBits reads the raw payload bits", testExtractBits);
     runTest("capacity limit and wrong seed", testCapacityAndWrongSeed);
 
 #ifdef CDP_WITH_SPICE
