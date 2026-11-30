@@ -29,6 +29,10 @@ encoded_cover.txt
 recovered.txt
 toolkit_results/
 
+# CMake build folders (tests)
+build/
+build-*/
+
 # OS/editor noise
 Thumbs.db
 Desktop.ini

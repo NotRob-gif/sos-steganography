@@ -34,7 +34,7 @@ Working rules:
 - [x] Bounded draw `uniformBelow` (threshold `(0 - n) % n`) and Fisher-Yates shuffle replace `std::shuffle` and `uniform_int_distribution`.
 - [x] Integer seed derivation: `llround` km + SplitMix64.
 - [x] Toolkit session generation uses `uniformBelow`.
-- [ ] CDP-Tests project with golden vectors (no kernels needed); `getPlanetDistance` moved to `cdp_celestial.cpp`.
+- [x] CDP-Tests project with golden vectors (no kernels needed); `getPlanetDistance` moved to `cdp_celestial.cpp`.
 - [ ] GitHub Actions workflow (push to main + manual only).
 - [ ] Pinned SHA-256 checks in `setup_dependencies.ps1`.
 - [ ] Full-precision distances and rounded-km columns in the CSV.
@@ -69,6 +69,7 @@ Made during implementation:
 - Test framework: a small hand-written `CHECK` macro, no dependency.
 - Detector: C++ logistic regression, commented.
 - v1 algorithm is removed from the code once v2 lands; tag `phase2-v1` preserves it.
+- Golden vectors come from an independent Python reference (`tests/golden/make_golden.py`), not from the C++ output. It checks MT19937-64 against the C++ standard's conformance value and agrees with the C++ Phase 1 seed (2565363011890479196).
 - Cross-platform: MSVC is the only local compiler (no clang-cl, no WSL); other platforms are covered by CI after a push to `main`.
 
 ## Environment notes
