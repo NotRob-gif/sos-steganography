@@ -19,7 +19,7 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M3, Phase 3 CDP-Detector v0.1 (BLOCKED, see M3)
+- **Milestone:** M3, Phase 3 CDP-Detector v0.1 (in progress)
 - **Branch:** `m3-detector`
 - **Last tag:** `v2.1`
 
@@ -55,12 +55,9 @@ Working rules:
 - [x] Pre-merge verification: Debug/Release rebuilds with no new warnings; CDP-Tests 2145/2145 (incl. 6 CSPICE tests) in Debug and Release, CMake build passes; Phase 1 SUCCESS and option checks (custom run, --help, typo, unknown SPICE body); toolkit two runs byte-identical and identical to `results/phase2_v2_experiments.csv`, near misses all in range; forced failure gives 1 ERROR row of 101 and exit 1; clean tree.
 
 ### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1`
-**BLOCKED (2026-11-30): waiting on Project Gutenberg / owner decision.**
-- Before downloading, the Gutenberg robot access policy (https://www.gutenberg.org/policy/robot_access.html) and licence (https://www.gutenberg.org/policy/license.html) were fetched to confirm mirror, rate limit, file layout and redistribution terms. Both returned HTTP 503 with `Retry-After: 21600` (6 hours).
-- Nothing was downloaded. Per the plan (follow the robot policy; stop on licensing questions; stop if a dependency is unavailable), work stopped here.
-- To resume: re-read both pages after the Retry-After window. If they confirm mirror use with rate limiting and allow redistribution of public-domain texts with the Gutenberg header/footer removed, continue with step 1 (dataset). Otherwise ask the owner.
-- [ ] Dataset (tools script, `dataset/gutenberg-covers/`, manifest, quality gate, frame-capacity report).
-- [ ] CDP-Detector project, features, logistic regression.
+- Blocker resolved (owner decision, 2026-11-30): the owner checked Gutenberg's terms. Never contact gutenberg.org; download only from an official third-party mirror (mirrors.xmission.com/gutenberg), one request at a time, >= 2 s apart; skip copyrighted / permission-posted books and use a replacement; keep ID, title, author and mirror URL.
+- [x] Dataset: `tools/build_gutenberg_dataset.py` (Python instead of the planned PowerShell: clearer cleaning/manifest code, same as the other tools). Mirror files have no Gutenberg header, so title/author and the copyright flag come from the mirror's GUTINDEX ("C" after the number = copyrighted); books whose front matter mentions copyright are also skipped to be safe. 120 covers from 43 books (33 train / 10 test, split by book), each cut at paragraph boundaries with >= 6,000 eligible letters; 5 candidates skipped (4 conservative copyright skips, 1 without markers). Quality gate PASS: median unique-sentence ratio 1.00 (synthetic 0.079); no Gutenberg references left. Frame capacity (>= 5,120 eligible): Gutenberg 120/120, synthetic 56/100. Offline rebuild is byte-identical. Covers total 12.4 MB (natural prose has fewer b/d/p/q letters than the synthetic text, so covers are ~103 KB).
+- [ ] CDP-Detector project, features, logistic regression, unit tests.
 - [ ] Experiments and `results/phase3_*`.
 - [ ] README Phase 3 section.
 

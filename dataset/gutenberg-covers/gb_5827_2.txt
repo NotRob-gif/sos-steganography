@@ -1,0 +1,1727 @@
+The fact is that, in simple mathematical judgements such as 'two and two
+are four', and also in many judgements of logic, we can know the general
+proposition without inferring it from instances, although some instance
+is usually necessary to make clear to us what the general proposition
+means. This is why there is real utility in the process of _deduction_,
+which goes from the general to the general, or from the general to the
+particular, as well as in the process of _induction_, which goes from
+the particular to the particular, or from the particular to the general.
+It is an old debate among philosophers whether deduction ever gives
+_new_ knowledge. We can now see that in certain cases, at least, it does
+do so. If we already know that two and two always make four, and we
+know that Brown and Jones are two, and so are Robinson and Smith, we can
+deduce that Brown and Jones and Robinson and Smith are four. This is
+new knowledge, not contained in our premisses, because the general
+proposition, 'two and two are four', never told us there were such
+people as Brown and Jones and Robinson and Smith, and the particular
+premisses do not tell us that there were four of them, whereas the
+particular proposition deduced does tell us both these things.
+
+But the newness of the knowledge is much less certain if we take the
+stock instance of deduction that is always given in books on logic,
+namely, 'All men are mortal; Socrates is a man, therefore Socrates is
+mortal.' In this case, what we really know beyond reasonable doubt is
+that certain men, A, B, C, were mortal, since, in fact, they have died.
+If Socrates is one of these men, it is foolish to go the roundabout way
+through 'all men are mortal' to arrive at the conclusion that _probably_
+Socrates is mortal. If Socrates is not one of the men on whom our
+induction is based, we shall still do better to argue straight from our
+A, B, C, to Socrates, than to go round by the general proposition, 'all
+men are mortal'. For the probability that Socrates is mortal is greater,
+on our data, than the probability that all men are mortal. (This is
+obvious, because if all men are mortal, so is Socrates; but if Socrates
+is mortal, it does not follow that all men are mortal.) Hence we shall
+reach the conclusion that Socrates is mortal with a greater approach to
+certainty if we make our argument purely inductive than if we go by way
+of 'all men are mortal' and then use deduction.
+
+This illustrates the difference between general propositions known _a
+priori_ such as 'two and two are four', and empirical generalizations
+such as 'all men are mortal'. In regard to the former, deduction is the
+right mode of argument, whereas in regard to the latter, induction is
+always theoretically preferable, and warrants a greater confidence in
+the truth of our conclusion, because all empirical generalizations are
+more uncertain than the instances of them.
+
+We have now seen that there are propositions known _a priori_, and that
+among them are the propositions of logic and pure mathematics, as well
+as the fundamental propositions of ethics. The question which must
+next occupy us is this: How is it possible that there should be such
+knowledge? And more particularly, how can there be knowledge of general
+propositions in cases where we have not examined all the instances, and
+indeed never can examine them all, because their number is infinite?
+These questions, which were first brought prominently forward by
+the German philosopher Kant (1724-1804), are very difficult, and
+historically very important.
+
+CHAPTER VIII. HOW _A PRIORI_ KNOWLEDGE IS POSSIBLE
+
+Immanuel Kant is generally regarded as the greatest of the modern
+philosophers. Though he lived through the Seven Years War and the
+French Revolution, he never interrupted his teaching of philosophy at
+Königsberg in East Prussia. His most distinctive contribution was the
+invention of what he called the 'critical' philosophy, which, assuming
+as a datum that there is knowledge of various kinds, inquired how such
+knowledge comes to be possible, and deduced, from the answer to this
+inquiry, many metaphysical results as to the nature of the world.
+Whether these results were valid may well be doubted. But Kant
+undoubtedly deserves credit for two things: first, for having perceived
+that we have _a priori_ knowledge which is not purely 'analytic', i.e.
+such that the opposite would be self-contradictory, and secondly,
+for having made evident the philosophical importance of the theory of
+knowledge.
+
+Before the time of Kant, it was generally held that whatever knowledge
+was _a priori_ must be 'analytic'. What this word means will be best
+illustrated by examples. If I say, 'A bald man is a man', 'A plane
+figure is a figure', 'A bad poet is a poet', I make a purely analytic
+judgement: the subject spoken about is given as having at least two
+properties, of which one is singled out to be asserted of it. Such
+propositions as the above are trivial, and would never be enunciated
+in real life except by an orator preparing the way for a piece of
+sophistry. They are called 'analytic' because the predicate is obtained
+by merely analysing the subject. Before the time of Kant it was thought
+that all judgements of which we could be certain _a priori_ were of this
+kind: that in all of them there was a predicate which was only part
+of the subject of which it was asserted. If this were so, we should be
+involved in a definite contradiction if we attempted to deny anything
+that could be known _a priori_. 'A bald man is not bald' would assert
+and deny baldness of the same man, and would therefore contradict
+itself. Thus according to the philosophers before Kant, the law of
+contradiction, which asserts that nothing can at the same time have and
+not have a certain property, sufficed to establish the truth of all _a
+priori_ knowledge.
+
+Hume (1711-76), who preceded Kant, accepting the usual view as to what
+makes knowledge _a priori_, discovered that, in many cases which had
+previously been supposed analytic, and notably in the case of cause and
+effect, the connexion was really synthetic. Before Hume, rationalists at
+least had supposed that the effect could be logically deduced from the
+cause, if only we had sufficient knowledge. Hume argued--correctly, as
+would now be generally admitted--that this could not be done. Hence he
+inferred the far more doubtful proposition that nothing could be known
+_a priori_ about the connexion of cause and effect. Kant, who had been
+educated in the rationalist tradition, was much perturbed by Hume's
+scepticism, and endeavoured to find an answer to it. He perceived that
+not only the connexion of cause and effect, but all the propositions
+of arithmetic and geometry, are 'synthetic', i.e. not analytic: in
+all these propositions, no analysis of the subject will reveal the
+predicate. His stock instance was the proposition 7 + 5 = 12. He pointed
+out, quite truly, that 7 and 5 have to be put together to give 12: the
+idea of 12 is not contained in them, nor even in the idea of adding them
+together. Thus he was led to the conclusion that all pure mathematics,
+though _a priori_, is synthetic; and this conclusion raised a new
+problem of which he endeavoured to find the solution.
+
+The question which Kant put at the beginning of his philosophy, namely
+'How is pure mathematics possible?' is an interesting and difficult one,
+to which every philosophy which is not purely sceptical must find
+some answer. The answer of the pure empiricists, that our mathematical
+knowledge is derived by induction from particular instances, we have
+already seen to be inadequate, for two reasons: first, that the validity
+of the inductive principle itself cannot be proved by induction;
+secondly, that the general propositions of mathematics, such as 'two
+and two always make four', can obviously be known with certainty by
+consideration of a single instance, and gain nothing by enumeration of
+other cases in which they have been found to be true. Thus our knowledge
+of the general propositions of mathematics (and the same applies to
+logic) must be accounted for otherwise than our (merely probable)
+knowledge of empirical generalizations such as 'all men are mortal'.
+
+The problem arises through the fact that such knowledge is general,
+whereas all experience is particular. It seems strange that we should
+apparently be able to know some truths in advance about particular
+things of which we have as yet no experience; but it cannot easily be
+doubted that logic and arithmetic will apply to such things. We do not
+know who will be the inhabitants of London a hundred years hence; but
+we know that any two of them and any other two of them will make four of
+them. This apparent power of anticipating facts about things of which
+we have no experience is certainly surprising. Kant's solution of the
+problem, though not valid in my opinion, is interesting. It is, however,
+very difficult, and is differently understood by different philosophers.
+We can, therefore, only give the merest outline of it, and even that
+will be thought misleading by many exponents of Kant's system.
+
+What Kant maintained was that in all our experience there are two
+elements to be distinguished, the one due to the object (i.e. to what we
+have called the 'physical object'), the other due to our own nature. We
+saw, in discussing matter and sense-data, that the physical object is
+different from the associated sense-data, and that the sense-data are to
+be regarded as resulting from an interaction between the physical
+object and ourselves. So far, we are in agreement with Kant. But what
+is distinctive of Kant is the way in which he apportions the shares of
+ourselves and the physical object respectively. He considers that the
+crude material given in sensation--the colour, hardness, etc.--is due
+to the object, and that what we supply is the arrangement in space
+and time, and all the relations between sense-data which result from
+comparison or from considering one as the cause of the other or in any
+other way. His chief reason in favour of this view is that we seem
+to have _a priori_ knowledge as to space and time and causality and
+comparison, but not as to the actual crude material of sensation. We can
+be sure, he says, that anything we shall ever experience must show the
+characteristics affirmed of it in our _a priori_ knowledge, because
+these characteristics are due to our own nature, and therefore
+nothing can ever come into our experience without acquiring these
+characteristics.
+
+The physical object, which he calls the 'thing in itself',(1) he regards
+as essentially unknowable; what can be known is the object as we have it
+in experience, which he calls the 'phenomenon'. The phenomenon, being
+a joint product of us and the thing in itself, is sure to have those
+characteristics which are due to us, and is therefore sure to conform
+to our _a priori_ knowledge. Hence this knowledge, though true of all
+actual and possible experience, must not be supposed to apply outside
+experience. Thus in spite of the existence of _a priori_ knowledge, we
+cannot know anything about the thing in itself or about what is not
+an actual or possible object of experience. In this way he tries to
+reconcile and harmonize the contentions of the rationalists with the
+arguments of the empiricists.
+
+(1) Kant's 'thing in itself' is identical in _definition_ with
+the physical object, namely, it is the cause of sensations. In the
+properties deduced from the definition it is not identical, since Kant
+held (in spite of some inconsistency as regards cause) that we can know
+that none of the categories are applicable to the 'thing in itself'.
+
+Apart from minor grounds on which Kant's philosophy may be criticized,
+there is one main objection which seems fatal to any attempt to deal
+with the problem of _a priori_ knowledge by his method. The thing to
+be accounted for is our certainty that the facts must always conform to
+logic and arithmetic. To say that logic and arithmetic are contributed
+by us does not account for this. Our nature is as much a fact of the
+existing world as anything, and there can be no certainty that it will
+remain constant. It might happen, if Kant is right, that to-morrow
+our nature would so change as to make two and two become five. This
+possibility seems never to have occurred to him, yet it is one which
+utterly destroys the certainty and universality which he is anxious
+to vindicate for arithmetical propositions. It is true that this
+possibility, formally, is inconsistent with the Kantian view that time
+itself is a form imposed by the subject upon phenomena, so that our
+real Self is not in time and has no to-morrow. But he will still have
+to suppose that the time-order of phenomena is determined by
+characteristics of what is behind phenomena, and this suffices for the
+substance of our argument.
+
+Reflection, moreover, seems to make it clear that, if there is any truth
+in our arithmetical beliefs, they must apply to things equally whether
+we think of them or not. Two physical objects and two other physical
+objects must make four physical objects, even if physical objects cannot
+be experienced. To assert this is certainly within the scope of what
+we mean when we state that two and two are four. Its truth is just as
+indubitable as the truth of the assertion that two phenomena and two
+other phenomena make four phenomena. Thus Kant's solution unduly limits
+the scope of _a priori_ propositions, in addition to failing in the
+attempt at explaining their certainty.
+
+Apart from the special doctrines advocated by Kant, it is very common
+among philosophers to regard what is _a priori_ as in some sense mental,
+as concerned rather with the way we must think than with any fact of
+the outer world. We noted in the preceding chapter the three principles
+commonly called 'laws of thought'. The view which led to their being so
+named is a natural one, but there are strong reasons for thinking
+that it is erroneous. Let us take as an illustration the law of
+contradiction. This is commonly stated in the form 'Nothing can both be
+and not be', which is intended to express the fact that nothing can at
+once have and not have a given quality. Thus, for example, if a tree
+is a beech it cannot also be not a beech; if my table is rectangular it
+cannot also be not rectangular, and so on.
+
+Now what makes it natural to call this principle a law of _thought_
+is that it is by thought rather than by outward observation that we
+persuade ourselves of its necessary truth. When we have seen that a tree
+is a beech, we do not need to look again in order to ascertain whether
+it is also not a beech; thought alone makes us know that this is
+impossible. But the conclusion that the law of contradiction is a law
+of _thought_ is nevertheless erroneous. What we believe, when we believe
+the law of contradiction, is not that the mind is so made that it must
+believe the law of contradiction. _This_ belief is a subsequent result
+of psychological reflection, which presupposes the belief in the law of
+contradiction. The belief in the law of contradiction is a belief about
+things, not only about thoughts. It is not, e.g., the belief that if we
+_think_ a certain tree is a beech, we cannot at the same time _think_
+that it is not a beech; it is the belief that if the tree _is_ a
+beech, it cannot at the same time _be_ not a beech. Thus the law of
+contradiction is about things, and not merely about thoughts; and
+although belief in the law of contradiction is a thought, the law of
+contradiction itself is not a thought, but a fact concerning the things
+in the world. If this, which we believe when we believe the law of
+contradiction, were not true of the things in the world, the fact
+that we were compelled to _think_ it true would not save the law of
+contradiction from being false; and this shows that the law is not a law
+of _thought_.
+
+A similar argument applies to any other _a priori_ judgement. When we
+judge that two and two are four, we are not making a judgement about our
+thoughts, but about all actual or possible couples. The fact that our
+minds are so constituted as to believe that two and two are four, though
+it is true, is emphatically not what we assert when we assert that two
+and two are four. And no fact about the constitution of our minds could
+make it _true_ that two and two are four. Thus our _a priori_ knowledge,
+if it is not erroneous, is not merely knowledge about the constitution
+of our minds, but is applicable to whatever the world may contain, both
+what is mental and what is non-mental.
+
+The fact seems to be that all our _a priori_ knowledge is concerned with
+entities which do not, properly speaking, _exist_, either in the mental
+or in the physical world. These entities are such as can be named by
+parts of speech which are not substantives; they are such entities as
+qualities and relations. Suppose, for instance, that I am in my room. I
+exist, and my room exists; but does 'in' exist? Yet obviously the word
+'in' has a meaning; it denotes a relation which holds between me and my
+room. This relation is something, although we cannot say that it exists
+_in the same sense_ in which I and my room exist. The relation 'in' is
+something which we can think about and understand, for, if we could not
+understand it, we could not understand the sentence 'I am in my room'.
+Many philosophers, following Kant, have maintained that relations are
+the work of the mind, that things in themselves have no relations,
+but that the mind brings them together in one act of thought and thus
+produces the relations which it judges them to have.
+
+This view, however, seems open to objections similar to those which we
+urged before against Kant. It seems plain that it is not thought which
+produces the truth of the proposition 'I am in my room'. It may be true
+that an earwig is in my room, even if neither I nor the earwig nor any
+one else is aware of this truth; for this truth concerns only the earwig
+and the room, and does not depend upon anything else. Thus relations, as
+we shall see more fully in the next chapter, must be placed in a world
+which is neither mental nor physical. This world is of great importance
+to philosophy, and in particular to the problems of _a priori_
+knowledge. In the next chapter we shall proceed to develop its nature
+and its bearing upon the questions with which we have been dealing.
+
+CHAPTER IX. THE WORLD OF UNIVERSALS
+
+At the end of the preceding chapter we saw that such entities as
+relations appear to have a being which is in some way different from
+that of physical objects, and also different from that of minds and from
+that of sense-data. In the present chapter we have to consider what is
+the nature of this kind of being, and also what objects there are that
+have this kind of being. We will begin with the latter question.
+
+The problem with which we are now concerned is a very old one, since it
+was brought into philosophy by Plato. Plato's 'theory of ideas' is an
+attempt to solve this very problem, and in my opinion it is one of the
+most successful attempts hitherto made. The theory to be advocated in
+what follows is largely Plato's, with merely such modifications as time
+has shown to be necessary.
+
+The way the problem arose for Plato was more or less as follows. Let
+us consider, say, such a notion as _justice_. If we ask ourselves what
+justice is, it is natural to proceed by considering this, that, and the
+other just act, with a view to discovering what they have in common.
+They must all, in some sense, partake of a common nature, which will be
+found in whatever is just and in nothing else. This common nature, in
+virtue of which they are all just, will be justice itself, the pure
+essence the admixture of which with facts of ordinary life produces the
+multiplicity of just acts. Similarly with any other word which may be
+applicable to common facts, such as 'whiteness' for example. The word
+will be applicable to a number of particular things because they all
+participate in a common nature or essence. This pure essence is what
+Plato calls an 'idea' or 'form'. (It must not be supposed that 'ideas',
+in his sense, exist in minds, though they may be apprehended by minds.)
+The 'idea' _justice_ is not identical with anything that is just: it is
+something other than particular things, which particular things partake
+of. Not being particular, it cannot itself exist in the world of sense.
+Moreover it is not fleeting or changeable like the things of sense: it
+is eternally itself, immutable and indestructible.
+
+Thus Plato is led to a supra-sensible world, more real than the common
+world of sense, the unchangeable world of ideas, which alone gives to
+the world of sense whatever pale reflection of reality may belong to it.
+The truly real world, for Plato, is the world of ideas; for whatever
+we may attempt to say about things in the world of sense, we can only
+succeed in saying that they participate in such and such ideas, which,
+therefore, constitute all their character. Hence it is easy to pass
+on into a mysticism. We may hope, in a mystic illumination, to see the
+ideas as we see objects of sense; and we may imagine that the ideas
+exist in heaven. These mystical developments are very natural, but the
+basis of the theory is in logic, and it is as based in logic that we
+have to consider it.
+
+The word 'idea' has acquired, in the course of time, many associations
+which are quite misleading when applied to Plato's 'ideas'. We shall
+therefore use the word 'universal' instead of the word 'idea', to
+describe what Plato meant. The essence of the sort of entity that Plato
+meant is that it is opposed to the particular things that are given in
+sensation. We speak of whatever is given in sensation, or is of the same
+nature as things given in sensation, as a _particular_; by opposition
+to this, a _universal_ will be anything which may be shared by many
+particulars, and has those characteristics which, as we saw, distinguish
+justice and whiteness from just acts and white things.
+
+When we examine common words, we find that, broadly speaking, proper
+names stand for particulars, while other substantives, adjectives,
+prepositions, and verbs stand for universals. Pronouns stand for
+particulars, but are ambiguous: it is only by the context or the
+circumstances that we know what particulars they stand for. The word
+'now' stands for a particular, namely the present moment; but like
+pronouns, it stands for an ambiguous particular, because the present is
+always changing.
+
+It will be seen that no sentence can be made up without at least one
+word which denotes a universal. The nearest approach would be some such
+statement as 'I like this'. But even here the word 'like' denotes
+a universal, for I may like other things, and other people may like
+things. Thus all truths involve universals, and all knowledge of truths
+involves acquaintance with universals.
+
+Seeing that nearly all the words to be found in the dictionary stand
+for universals, it is strange that hardly anybody except students of
+philosophy ever realizes that there are such entities as universals. We
+do not naturally dwell upon those words in a sentence which do not stand
+for particulars; and if we are forced to dwell upon a word which stands
+for a universal, we naturally think of it as standing for some one of
+the particulars that come under the universal. When, for example, we
+hear the sentence, 'Charles I's head was cut off', we may naturally
+enough think of Charles I, of Charles I's head, and of the operation
+of cutting off _his_ head, which are all particulars; but we do not
+naturally dwell upon what is meant by the word 'head' or the word
+'cut', which is a universal: We feel such words to be incomplete and
+insubstantial; they seem to demand a context before anything can be
+done with them. Hence we succeed in avoiding all notice of universals as
+such, until the study of philosophy forces them upon our attention.
+
+Even among philosophers, we may say, broadly, that only those universals
+which are named by adjectives or substantives have been much or often
+recognized, while those named by verbs and prepositions have been
+usually overlooked. This omission has had a very great effect upon
+philosophy; it is hardly too much to say that most metaphysics, since
+Spinoza, has been largely determined by it. The way this has occurred
+is, in outline, as follows: Speaking generally, adjectives and common
+nouns express qualities or properties of single things, whereas
+prepositions and verbs tend to express relations between two or more
+things. Thus the neglect of prepositions and verbs led to the belief
+that every proposition can be regarded as attributing a property to a
+single thing, rather than as expressing a relation between two or more
+things. Hence it was supposed that, ultimately, there can be no such
+entities as relations between things. Hence either there can be only
+one thing in the universe, or, if there are many things, they cannot
+possibly interact in any way, since any interaction would be a relation,
+and relations are impossible.
+
+The first of these views, advocated by Spinoza and held in our own day
+by Bradley and many other philosophers, is called _monism_; the second,
+advocated by Leibniz but not very common nowadays, is called _monadism_,
+because each of the isolated things is called a _monad_. Both these
+opposing philosophies, interesting as they are, result, in my opinion,
+from an undue attention to one sort of universals, namely the sort
+represented by adjectives and substantives rather than by verbs and
+prepositions.
+
+As a matter of fact, if any one were anxious to deny altogether that
+there are such things as universals, we should find that we cannot
+strictly prove that there are such entities as _qualities_, i.e. the
+universals represented by adjectives and substantives, whereas we
+can prove that there must be _relations_, i.e. the sort of universals
+generally represented by verbs and prepositions. Let us take in
+illustration the universal _whiteness_. If we believe that there is such
+a universal, we shall say that things are white because they have the
+quality of whiteness. This view, however, was strenuously denied by
+Berkeley and Hume, who have been followed in this by later empiricists.
+The form which their denial took was to deny that there are such things
+as 'abstract ideas '. When we want to think of whiteness, they said, we
+form an image of some particular white thing, and reason concerning this
+particular, taking care not to deduce anything concerning it which we
+cannot see to be equally true of any other white thing. As an account of
+our actual mental processes, this is no doubt largely true. In geometry,
+for example, when we wish to prove something about all triangles, we
+draw a particular triangle and reason about it, taking care not to use
+any characteristic which it does not share with other triangles. The
+beginner, in order to avoid error, often finds it useful to draw several
+triangles, as unlike each other as possible, in order to make sure that
+his reasoning is equally applicable to all of them. But a difficulty
+emerges as soon as we ask ourselves how we know that a thing is white
+or a triangle. If we wish to avoid the universals _whiteness_ and
+_triangularity_, we shall choose some particular patch of white or some
+particular triangle, and say that anything is white or a triangle if it
+has the right sort of resemblance to our chosen particular. But then the
+resemblance required will have to be a universal. Since there are many
+white things, the resemblance must hold between many pairs of particular
+white things; and this is the characteristic of a universal. It will be
+useless to say that there is a different resemblance for each pair, for
+then we shall have to say that these resemblances resemble each other,
+and thus at last we shall be forced to admit resemblance as a universal.
+The relation of resemblance, therefore, must be a true universal. And
+having been forced to admit this universal, we find that it is no longer
+worth while to invent difficult and unplausible theories to avoid the
+admission of such universals as whiteness and triangularity.
+
+Berkeley and Hume failed to perceive this refutation of their rejection
+of 'abstract ideas', because, like their adversaries, they only thought
+of _qualities_, and altogether ignored _relations_ as universals. We
+have therefore here another respect in which the rationalists appear to
+have been in the right as against the empiricists, although, owing to
+the neglect or denial of relations, the deductions made by rationalists
+were, if anything, more apt to be mistaken than those made by
+empiricists.
+
+Having now seen that there must be such entities as universals, the next
+point to be proved is that their being is not merely mental. By this is
+meant that whatever being belongs to them is independent of their being
+thought of or in any way apprehended by minds. We have already touched
+on this subject at the end of the preceding chapter, but we must now
+consider more fully what sort of being it is that belongs to universals.
+
+Consider such a proposition as 'Edinburgh is north of London'. Here we
+have a relation between two places, and it seems plain that the relation
+subsists independently of our knowledge of it. When we come to know that
+Edinburgh is north of London, we come to know something which has to
+do only with Edinburgh and London: we do not cause the truth of the
+proposition by coming to know it, on the contrary we merely apprehend a
+fact which was there before we knew it. The part of the earth's surface
+where Edinburgh stands would be north of the part where London stands,
+even if there were no human being to know about north and south, and
+even if there were no minds at all in the universe. This is, of course,
+denied by many philosophers, either for Berkeley's reasons or for
+Kant's. But we have already considered these reasons, and decided that
+they are inadequate. We may therefore now assume it to be true that
+nothing mental is presupposed in the fact that Edinburgh is north of
+London. But this fact involves the relation 'north of', which is a
+universal; and it would be impossible for the whole fact to involve
+nothing mental if the relation 'north of', which is a constituent part
+of the fact, did involve anything mental. Hence we must admit that the
+relation, like the terms it relates, is not dependent upon thought, but
+belongs to the independent world which thought apprehends but does not
+create.
+
+This conclusion, however, is met by the difficulty that the relation
+'north of' does not seem to _exist_ in the same sense in which Edinburgh
+and London exist. If we ask 'Where and when does this relation exist?'
+the answer must be 'Nowhere and nowhen'. There is no place or time where
+we can find the relation 'north of'. It does not exist in Edinburgh any
+more than in London, for it relates the two and is neutral as between
+them. Nor can we say that it exists at any particular time. Now
+everything that can be apprehended by the senses or by introspection
+exists at some particular time. Hence the relation 'north of' is
+radically different from such things. It is neither in space nor in
+time, neither material nor mental; yet it is something.
+
+It is largely the very peculiar kind of being that belongs to universals
+which has led many people to suppose that they are really mental. We
+can think _of_ a universal, and our thinking then exists in a perfectly
+ordinary sense, like any other mental act. Suppose, for example, that
+we are thinking of whiteness. Then _in one sense_ it may be said that
+whiteness is 'in our mind'. We have here the same ambiguity as we noted
+in discussing Berkeley in Chapter IV. In the strict sense, it is not
+whiteness that is in our mind, but the act of thinking of whiteness. The
+connected ambiguity in the word 'idea', which we noted at the same time,
+also causes confusion here. In one sense of this word, namely the sense
+in which it denotes the _object_ of an act of thought, whiteness is an
+'idea'. Hence, if the ambiguity is not guarded against, we may come to
+think that whiteness is an 'idea' in the other sense, i.e. an act of
+thought; and thus we come to think that whiteness is mental. But in so
+thinking, we rob it of its essential quality of universality. One man's
+act of thought is necessarily a different thing from another man's; one
+man's act of thought at one time is necessarily a different thing from
+the same man's act of thought at another time. Hence, if whiteness were
+the thought as opposed to its object, no two different men could think
+of it, and no one man could think of it twice. That which many different
+thoughts of whiteness have in common is their _object_, and this object
+is different from all of them. Thus universals are not thoughts, though
+when known they are the objects of thoughts.
+
+We shall find it convenient only to speak of things _existing_ when they
+are in time, that is to say, when we can point to some time at which
+they exist (not excluding the possibility of their existing at all
+times). Thus thoughts and feelings, minds and physical objects exist.
+But universals do not exist in this sense; we shall say that they
+_subsist_ or _have being_, where 'being' is opposed to 'existence'
+as being timeless. The world of universals, therefore, may also be
+described as the world of being. The world of being is unchangeable,
+rigid, exact, delightful to the mathematician, the logician, the builder
+of metaphysical systems, and all who love perfection more than life. The
+world of existence is fleeting, vague, without sharp boundaries,
+without any clear plan or arrangement, but it contains all thoughts and
+feelings, all the data of sense, and all physical objects, everything
+that can do either good or harm, everything that makes any difference to
+the value of life and the world. According to our temperaments, we shall
+prefer the contemplation of the one or of the other. The one we do not
+prefer will probably seem to us a pale shadow of the one we prefer, and
+hardly worthy to be regarded as in any sense real. But the truth is that
+both have the same claim on our impartial attention, both are real,
+and both are important to the metaphysician. Indeed no sooner have we
+distinguished the two worlds than it becomes necessary to consider their
+relations.
+
+But first of all we must examine our knowledge of universals. This
+consideration will occupy us in the following chapter, where we shall
+find that it solves the problem of _a priori_ knowledge, from which we
+were first led to consider universals.
+
+CHAPTER X. ON OUR KNOWLEDGE OF UNIVERSALS
+
+In regard to one man's knowledge at a given time, universals, like
+particulars, may be divided into those known by acquaintance, those
+known only by description, and those not known either by acquaintance or
+by description.
+
+Let us consider first the knowledge of universals by acquaintance. It is
+obvious, to begin with, that we are acquainted with such universals as
+white, red, black, sweet, sour, loud, hard, etc., i.e. with qualities
+which are exemplified in sense-data. When we see a white patch, we are
+acquainted, in the first instance, with the particular patch; but by
+seeing many white patches, we easily learn to abstract the whiteness
+which they all have in common, and in learning to do this we are
+learning to be acquainted with whiteness. A similar process will make us
+acquainted with any other universal of the same sort. Universals of this
+sort may be called 'sensible qualities'. They can be apprehended with
+less effort of abstraction than any others, and they seem less removed
+from particulars than other universals are.
+
+We come next to relations. The easiest relations to apprehend are those
+which hold between the different parts of a single complex sense-datum.
+For example, I can see at a glance the whole of the page on which I
+am writing; thus the whole page is included in one sense-datum. But I
+perceive that some parts of the page are to the left of other parts,
+and some parts are above other parts. The process of abstraction in this
+case seems to proceed somewhat as follows: I see successively a number
+of sense-data in which one part is to the left of another; I perceive,
+as in the case of different white patches, that all these sense-data
+have something in common, and by abstraction I find that what they have
+in common is a certain relation between their parts, namely the relation
+which I call 'being to the left of'. In this way I become acquainted
+with the universal relation.
+
+In like manner I become aware of the relation of before and after in
+time. Suppose I hear a chime of bells: when the last bell of the chime
+sounds, I can retain the whole chime before my mind, and I can perceive
+that the earlier bells came before the later ones. Also in memory I
+perceive that what I am remembering came before the present time. From
+either of these sources I can abstract the universal relation of before
+and after, just as I abstracted the universal relation 'being to the
+left of'. Thus time-relations, like space-relations, are among those
+with which we are acquainted.
+
+Another relation with which we become acquainted in much the same way is
+resemblance. If I see simultaneously two shades of green, I can see
+that they resemble each other; if I also see a shade of red: at the same
+time, I can see that the two greens have more resemblance to each other
+than either has to the red. In this way I become acquainted with the
+universal _resemblance_ or _similarity_.
+
+Between universals, as between particulars, there are relations of which
+we may be immediately aware. We have just seen that we can perceive
+that the resemblance between two shades of green is greater than the
+resemblance between a shade of red and a shade of green. Here we are
+dealing with a relation, namely 'greater than', between two relations.
+Our knowledge of such relations, though it requires more power of
+abstraction than is required for perceiving the qualities of sense-data,
+appears to be equally immediate, and (at least in some cases) equally
+indubitable. Thus there is immediate knowledge concerning universals as
+well as concerning sense-data.
+
+Returning now to the problem of _a priori_ knowledge, which we left
+unsolved when we began the consideration of universals, we find
+ourselves in a position to deal with it in a much more satisfactory
+manner than was possible before. Let us revert to the proposition 'two
+and two are four'. It is fairly obvious, in view of what has been said,
+that this proposition states a relation between the universal 'two' and
+the universal 'four'. This suggests a proposition which we shall
+now endeavour to establish: namely, _All _a priori_ knowledge deals
+exclusively with the relations of universals_. This proposition is
+of great importance, and goes a long way towards solving our previous
+difficulties concerning _a priori_ knowledge.
+
+The only case in which it might seem, at first sight, as if our
+proposition were untrue, is the case in which an _a priori_ proposition
+states that _all_ of one class of particulars belong to some other
+class, or (what comes to the same thing) that _all_ particulars having
+some one property also have some other. In this case it might seem
+as though we were dealing with the particulars that have the property
+rather than with the property. The proposition 'two and two are four' is
+really a case in point, for this may be stated in the form 'any two
+and any other two are four', or 'any collection formed of two twos is a
+collection of four'. If we can show that such statements as this really
+deal only with universals, our proposition may be regarded as proved.
+
+One way of discovering what a proposition deals with is to ask ourselves
+what words we must understand--in other words, what objects we must be
+acquainted with--in order to see what the proposition means. As soon as
+we see what the proposition means, even if we do not yet know whether
+it is true or false, it is evident that we must have acquaintance with
+whatever is really dealt with by the proposition. By applying this test,
+it appears that many propositions which might seem to be concerned with
+particulars are really concerned only with universals. In the special
+case of 'two and two are four', even when we interpret it as meaning
+'any collection formed of two twos is a collection of four', it is plain
+that we can understand the proposition, i.e. we can see what it is that
+it asserts, as soon as we know what is meant by 'collection' and 'two'
+and 'four'. It is quite unnecessary to know all the couples in the
+world: if it were necessary, obviously we could never understand the
+proposition, since the couples are infinitely numerous and therefore
+cannot all be known to us. Thus although our general statement _implies_
+statements about particular couples, _as soon as we know that there are
+such particular couples_, yet it does not itself assert or imply that
+there are such particular couples, and thus fails to make any statement
+whatever about any actual particular couple. The statement made is about
+'couple', the universal, and not about this or that couple.
+
+Thus the statement 'two and two are four' deals exclusively with
+universals, and therefore may be known by anybody who is acquainted
+with the universals concerned and can perceive the relation between them
+which the statement asserts. It must be taken as a fact, discovered
+by reflecting upon our knowledge, that we have the power of sometimes
+perceiving such relations between universals, and therefore of sometimes
+knowing general _a priori_ propositions such as those of arithmetic and
+logic. The thing that seemed mysterious, when we formerly considered
+such knowledge, was that it seemed to anticipate and control experience.
+This, however, we can now see to have been an error. _No_ fact
+concerning anything capable of being experienced can be known
+independently of experience. We know _a priori_ that two things and two
+other things together make four things, but we do _not_ know _a priori_
+that if Brown and Jones are two, and Robinson and Smith are two, then
+Brown and Jones and Robinson and Smith are four. The reason is that this
+proposition cannot be understood at all unless we know that there are
+such people as Brown and Jones and Robinson and Smith, and this we can
+only know by experience. Hence, although our general proposition is _a
+priori_, all its applications to actual particulars involve experience
+and therefore contain an empirical element. In this way what seemed
+mysterious in our _a priori_ knowledge is seen to have been based upon
+an error.
+
+It will serve to make the point clearer if we contrast our genuine _a
+priori_ judgement with an empirical generalization, such as 'all men are
+mortals'. Here as before, we can _understand_ what the proposition
+means as soon as we understand the universals involved, namely _man_ and
+_mortal_. It is obviously unnecessary to have an individual acquaintance
+with the whole human race in order to understand what our proposition
+means. Thus the difference between an _a priori_ general proposition
+and an empirical generalization does not come in the _meaning_ of the
+proposition; it comes in the nature of the _evidence_ for it. In the
+empirical case, the evidence consists in the particular instances.
+We believe that all men are mortal because we know that there are
+innumerable instances of men dying, and no instances of their living
+beyond a certain age. We do not believe it because we see a connexion
+between the universal _man_ and the universal _mortal_. It is true that
+if physiology can prove, assuming the general laws that govern living
+bodies, that no living organism can last for ever, that gives a
+connexion between _man_ and _mortality_ which would enable us to assert
+our proposition without appealing to the special evidence of _men_
+dying. But that only means that our generalization has been subsumed
+under a wider generalization, for which the evidence is still of the
+same kind, though more extensive. The progress of science is constantly
+producing such subsumptions, and therefore giving a constantly wider
+inductive basis for scientific generalizations. But although this gives
+a greater _degree_ of certainty, it does not give a different _kind_:
+the ultimate ground remains inductive, i.e. derived from instances, and
+not an _a priori_ connexion of universals such as we have in logic and
+arithmetic.
+
+Two opposite points are to be observed concerning _a priori_ general
+propositions. The first is that, if many particular instances are known,
+our general proposition may be arrived at in the first instance by
+induction, and the connexion of universals may be only subsequently
+perceived. For example, it is known that if we draw perpendiculars
+to the sides of a triangle from the opposite angles, all three
+perpendiculars meet in a point. It would be quite possible to be first
+led to this proposition by actually drawing perpendiculars in many
+cases, and finding that they always met in a point; this experience
+might lead us to look for the general proof and find it. Such cases are
+common in the experience of every mathematician.
+
+The other point is more interesting, and of more philosophical
+importance. It is, that we may sometimes know a general proposition in
+cases where we do not know a single instance of it. Take such a case as
+the following: We know that any two numbers can be multiplied together,
+and will give a third called their _product_. We know that all pairs
+of integers the product of which is less than 100 have been actually
+multiplied together, and the value of the product recorded in the
+multiplication table. But we also know that the number of integers is
+infinite, and that only a finite number of pairs of integers ever have
+been or ever will be thought of by human beings. Hence it follows that
+there are pairs of integers which never have been and never will be
+thought of by human beings, and that all of them deal with integers the
+product of which is over 100. Hence we arrive at the proposition:
+'All products of two integers, which never have been and never will
+be thought of by any human being, are over 100.' Here is a general
+proposition of which the truth is undeniable, and yet, from the very
+nature of the case, we can never give an instance; because any two
+numbers we may think of are excluded by the terms of the proposition.
+
+This possibility, of knowledge of general propositions of which no
+instance can be given, is often denied, because it is not perceived
+that the knowledge of such propositions only requires a knowledge of the
+relations of universals, and does not require any knowledge of instances
+of the universals in question. Yet the knowledge of such general
+propositions is quite vital to a great deal of what is generally
+admitted to be known. For example, we saw, in our early chapters,
+that knowledge of physical objects, as opposed to sense-data, is only
+obtained by an inference, and that they are not things with which we are
+acquainted. Hence we can never know any proposition of the form 'this
+is a physical object', where 'this' is something immediately known. It
+follows that all our knowledge concerning physical objects is such that
+no actual instance can be given. We can give instances of the associated
+sense-data, but we cannot give instances of the actual physical objects.
+Hence our knowledge as to physical objects depends throughout upon this
+possibility of general knowledge where no instance can be given. And the
+same applies to our knowledge of other people's minds, or of any other
+class of things of which no instance is known to us by acquaintance.
+
+We may now take a survey of the sources of our knowledge, as they have
+appeared in the course of our analysis. We have first to distinguish
+knowledge of things and knowledge of truths. In each there are two
+kinds, one immediate and one derivative. Our immediate knowledge of
+things, which we called _acquaintance_, consists of two sorts, according
+as the things known are particulars or universals. Among particulars, we
+have acquaintance with sense-data and (probably) with ourselves. Among
+universals, there seems to be no principle by which we can decide which
+can be known by acquaintance, but it is clear that among those that
+can be so known are sensible qualities, relations of space and time,
+similarity, and certain abstract logical universals. Our derivative
+knowledge of things, which we call knowledge by _description_, always
+involves both acquaintance with something and knowledge of truths. Our
+immediate knowledge of _truths_ may be called _intuitive_ knowledge,
+and the truths so known may be called _self-evident_ truths. Among such
+truths are included those which merely state what is given in sense, and
+also certain abstract logical and arithmetical principles, and (though
+with less certainty) some ethical propositions. Our _derivative_
+knowledge of truths consists of everything that we can deduce from
+self-evident truths by the use of self-evident principles of deduction.
+
+If the above account is correct, all our knowledge of truths depends
+upon our intuitive knowledge. It therefore becomes important to consider
+the nature and scope of intuitive knowledge, in much the same way as,
+at an earlier stage, we considered the nature and scope of knowledge by
+acquaintance. But knowledge of truths raises a further problem, which
+does not arise in regard to knowledge of things, namely the problem of
+_error_. Some of our beliefs turn out to be erroneous, and therefore
+it becomes necessary to consider how, if at all, we can distinguish
+knowledge from error. This problem does not arise with regard
+to knowledge by acquaintance, for, whatever may be the object of
+acquaintance, even in dreams and hallucinations, there is no error
+involved so long as we do not go beyond the immediate object: error can
+only arise when we regard the immediate object, i.e. the sense-datum,
+as the mark of some physical object. Thus the problems connected
+with knowledge of truths are more difficult than those connected
+with knowledge of things. As the first of the problems connected
+with knowledge of truths, let us examine the nature and scope of our
+intuitive judgements.
+
+CHAPTER XI. ON INTUITIVE KNOWLEDGE
+
+There is a common impression that everything that we believe ought to be
+capable of proof, or at least of being shown to be highly probable. It
+is felt by many that a belief for which no reason can be given is an
+unreasonable belief. In the main, this view is just. Almost all our
+common beliefs are either inferred, or capable of being inferred, from
+other beliefs which may be regarded as giving the reason for them. As a
+rule, the reason has been forgotten, or has even never been consciously
+present to our minds. Few of us ever ask ourselves, for example, what
+reason there is to suppose the food we are just going to eat will not
+turn out to be poison. Yet we feel, when challenged, that a perfectly
+good reason could be found, even if we are not ready with it at the
+moment. And in this belief we are usually justified.
+
+But let us imagine some insistent Socrates, who, whatever reason we
+give him, continues to demand a reason for the reason. We must sooner
+or later, and probably before very long, be driven to a point where we
+cannot find any further reason, and where it becomes almost certain that
+no further reason is even theoretically discoverable. Starting with the
+common beliefs of daily life, we can be driven back from point to point,
+until we come to some general principle, or some instance of a general
+principle, which seems luminously evident, and is not itself capable
+of being deduced from anything more evident. In most questions of
+daily life, such as whether our food is likely to be nourishing and not
+poisonous, we shall be driven back to the inductive principle, which we
+discussed in Chapter VI. But beyond that, there seems to be no further
+regress. The principle itself is constantly used in our reasoning,
+sometimes consciously, sometimes unconsciously; but there is no
+reasoning which, starting from some simpler self-evident principle,
+leads us to the principle of induction as its conclusion. And the same
+holds for other logical principles. Their truth is evident to us, and we
+employ them in constructing demonstrations; but they themselves, or at
+least some of them, are incapable of demonstration.
+
+Self-evidence, however, is not confined to those among general
+principles which are incapable of proof. When a certain number of
+logical principles have been admitted, the rest can be deduced from
+them; but the propositions deduced are often just as self-evident as
+those that were assumed without proof. All arithmetic, moreover, can
+be deduced from the general principles of logic, yet the simple
+propositions of arithmetic, such as 'two and two are four', are just as
+self-evident as the principles of logic.
+
+It would seem, also, though this is more disputable, that there are some
+self-evident ethical principles, such as 'we ought to pursue what is
+good'.
+
+It should be observed that, in all cases of general principles,
+particular instances, dealing with familiar things, are more evident
+than the general principle. For example, the law of contradiction states
+that nothing can both have a certain property and not have it. This is
+evident as soon as it is understood, but it is not so evident as that a
+particular rose which we see cannot be both red and not red. (It is of
+course possible that parts of the rose may be red and parts not red, or
+that the rose may be of a shade of pink which we hardly know whether to
+call red or not; but in the former case it is plain that the rose as a
+whole is not red, while in the latter case the answer is theoretically
+definite as soon as we have decided on a precise definition of 'red'.)
+It is usually through particular instances that we come to be able to
+see the general principle. Only those who are practised in dealing with
+abstractions can readily grasp a general principle without the help of
+instances.
+
+In addition to general principles, the other kind of self-evident truths
+are those immediately derived from sensation. We will call such truths
+'truths of perception', and the judgements expressing them we will
+call 'judgements of perception'. But here a certain amount of care
+is required in getting at the precise nature of the truths that are
+self-evident. The actual sense-data are neither true nor false. A
+particular patch of colour which I see, for example, simply exists: it
+is not the sort of thing that is true or false. It is true that there is
+such a patch, true that it has a certain shape and degree of brightness,
+true that it is surrounded by certain other colours. But the patch
+itself, like everything else in the world of sense, is of a radically
+different kind from the things that are true or false, and therefore
+cannot properly be said to be _true_. Thus whatever self-evident truths
+may be obtained from our senses must be different from the sense-data
+from which they are obtained.
+
+It would seem that there are two kinds of self-evident truths of
+perception, though perhaps in the last analysis the two kinds may
+coalesce. First, there is the kind which simply asserts the _existence_
+of the sense-datum, without in any way analysing it. We see a patch
+of red, and we judge 'there is such-and-such a patch of red', or more
+strictly 'there is that'; this is one kind of intuitive judgement of
+perception. The other kind arises when the object of sense is complex,
+and we subject it to some degree of analysis. If, for instance, we see a
+_round_ patch of red, we may judge 'that patch of red is round'. This is
+again a judgement of perception, but it differs from our previous kind.
+In our present kind we have a single sense-datum which has both colour
+and shape: the colour is red and the shape is round. Our judgement
+analyses the datum into colour and shape, and then recombines them by
+stating that the red colour is round in shape. Another example of this
+kind of judgement is 'this is to the right of that', where 'this'
+and 'that' are seen simultaneously. In this kind of judgement the
+sense-datum contains constituents which have some relation to each
+other, and the judgement asserts that these constituents have this
+relation.
+
+Another class of intuitive judgements, analogous to those of sense and
+yet quite distinct from them, are judgements of _memory_. There is some
+danger of confusion as to the nature of memory, owing to the fact that
+memory of an object is apt to be accompanied by an image of the object,
+and yet the image cannot be what constitutes memory. This is easily seen
+by merely noticing that the image is in the present, whereas what is
+remembered is known to be in the past. Moreover, we are certainly able
+to some extent to compare our image with the object remembered, so
+that we often know, within somewhat wide limits, how far our image is
+accurate; but this would be impossible, unless the object, as opposed to
+the image, were in some way before the mind. Thus the essence of memory
+is not constituted by the image, but by having immediately before the
+mind an object which is recognized as past. But for the fact of memory
+in this sense, we should not know that there ever was a past at all,
+nor should we be able to understand the word 'past', any more than a man
+born blind can understand the word 'light'. Thus there must be intuitive
+judgements of memory, and it is upon them, ultimately, that all our
+knowledge of the past depends.
+
+The case of memory, however, raises a difficulty, for it is notoriously
+fallacious, and thus throws doubt on the trustworthiness of intuitive
+judgements in general. This difficulty is no light one. But let us
+first narrow its scope as far as possible. Broadly speaking, memory is
+trustworthy in proportion to the vividness of the experience and to its
+nearness in time. If the house next door was struck by lightning half a
+minute ago, my memory of what I saw and heard will be so reliable that
+it would be preposterous to doubt whether there had been a flash at
+all. And the same applies to less vivid experiences, so long as they are
+recent. I am absolutely certain that half a minute ago I was sitting in
+the same chair in which I am sitting now. Going backward over the day,
+I find things of which I am quite certain, other things of which I am
+almost certain, other things of which I can become certain by thought
+and by calling up attendant circumstances, and some things of which I
+am by no means certain. I am quite certain that I ate my breakfast this
+morning, but if I were as indifferent to my breakfast as a philosopher
+should be, I should be doubtful. As to the conversation at breakfast,
+I can recall some of it easily, some with an effort, some only with a
+large element of doubt, and some not at all. Thus there is a continual
+gradation in the degree of self-evidence of what I remember, and a
+corresponding gradation in the trustworthiness of my memory.
+
+Thus the first answer to the difficulty of fallacious memory is to say
+that memory has degrees of self-evidence, and that these correspond
+to the degrees of its trustworthiness, reaching a limit of perfect
+self-evidence and perfect trustworthiness in our memory of events which
+are recent and vivid.
+
+It would seem, however, that there are cases of very firm belief in a
+memory which is wholly false. It is probable that, in these cases, what
+is really remembered, in the sense of being immediately before the mind,
+is something other than what is falsely believed in, though something
+generally associated with it. George IV is said to have at last believed
+that he was at the battle of Waterloo, because he had so often said that
+he was. In this case, what was immediately remembered was his repeated
+assertion; the belief in what he was asserting (if it existed) would
+be produced by association with the remembered assertion, and would
+therefore not be a genuine case of memory. It would seem that cases of
+fallacious memory can probably all be dealt with in this way, i.e. they
+can be shown to be not cases of memory in the strict sense at all.
+
+One important point about self-evidence is made clear by the case of
+memory, and that is, that self-evidence has degrees: it is not a quality
+which is simply present or absent, but a quality which may be more or
+less present, in gradations ranging from absolute certainty down to an
+almost imperceptible faintness. Truths of perception and some of the
+principles of logic have the very highest degree of self-evidence;
+truths of immediate memory have an almost equally high degree. The
+inductive principle has less self-evidence than some of the other
+principles of logic, such as 'what follows from a true premiss must be
+true'. Memories have a diminishing self-evidence as they become remoter
+and fainter; the truths of logic and mathematics have (broadly speaking)
+less self-evidence as they become more complicated. Judgements of
+intrinsic ethical or aesthetic value are apt to have some self-evidence,
+but not much.
+
+Degrees of self-evidence are important in the theory of knowledge,
+since, if propositions may (as seems likely) have some degree of
+self-evidence without being true, it will not be necessary to abandon
+all connexion between self-evidence and truth, but merely to say that,
+where there is a conflict, the more self-evident proposition is to be
+retained and the less self-evident rejected.
+
+It seems, however, highly probable that two different notions are
+combined in 'self-evidence' as above explained; that one of them,
+which corresponds to the highest degree of self-evidence, is really an
+infallible guarantee of truth, while the other, which corresponds to
+all the other degrees, does not give an infallible guarantee, but only a
+greater or less presumption. This, however, is only a suggestion, which
+we cannot as yet develop further. After we have dealt with the nature
+of truth, we shall return to the subject of self-evidence, in connexion
+with the distinction between knowledge and error.
+
+CHAPTER XII. TRUTH AND FALSEHOOD
+
+Our knowledge of truths, unlike our knowledge of things, has an
+opposite, namely _error_. So far as things are concerned, we may know
+them or not know them, but there is no positive state of mind which can
+be described as erroneous knowledge of things, so long, at any rate,
+as we confine ourselves to knowledge by acquaintance. Whatever we are
+acquainted with must be something; we may draw wrong inferences from
+our acquaintance, but the acquaintance itself cannot be deceptive. Thus
+there is no dualism as regards acquaintance. But as regards knowledge of
+truths, there is a dualism. We may believe what is false as well as
+what is true. We know that on very many subjects different people
+hold different and incompatible opinions: hence some beliefs must be
+erroneous. Since erroneous beliefs are often held just as strongly
+as true beliefs, it becomes a difficult question how they are to be
+distinguished from true beliefs. How are we to know, in a given case,
+that our belief is not erroneous? This is a question of the very
+greatest difficulty, to which no completely satisfactory answer is
+possible. There is, however, a preliminary question which is rather less
+difficult, and that is: What do we _mean_ by truth and falsehood? It is
+this preliminary question which is to be considered in this chapter. In
+this chapter we are not asking how we can know whether a belief is true
+or false: we are asking what is meant by the question whether a belief
+is true or false. It is to be hoped that a clear answer to this question
+may help us to obtain an answer to the question what beliefs are
+true, but for the present we ask only 'What is truth?' and 'What is
+falsehood?' not 'What beliefs are true?' and 'What beliefs are false?'
+It is very important to keep these different questions entirely
+separate, since any confusion between them is sure to produce an answer
+which is not really applicable to either.
+
+There are three points to observe in the attempt to discover the nature
+of truth, three requisites which any theory must fulfil.
+
+(1) Our theory of truth must be such as to admit of its opposite,
+falsehood. A good many philosophers have failed adequately to satisfy
+this condition: they have constructed theories according to which all
+our thinking ought to have been true, and have then had the greatest
+difficulty in finding a place for falsehood. In this respect our theory
+of belief must differ from our theory of acquaintance, since in the case
+of acquaintance it was not necessary to take account of any opposite.
+
+(2) It seems fairly evident that if there were no beliefs there could
+be no falsehood, and no truth either, in the sense in which truth is
+correlative to falsehood. If we imagine a world of mere matter, there
+would be no room for falsehood in such a world, and although it would
+contain what may be called 'facts', it would not contain any truths, in
+the sense in which truths are things of the same kind as falsehoods.
+In fact, truth and falsehood are properties of beliefs and statements:
+hence a world of mere matter, since it would contain no beliefs or
+statements, would also contain no truth or falsehood.
+
+(3) But, as against what we have just said, it is to be observed that
+the truth or falsehood of a belief always depends upon something which
+lies outside the belief itself. If I believe that Charles I died on the
+scaffold, I believe truly, not because of any intrinsic quality of my
+belief, which could be discovered by merely examining the belief, but
+because of an historical event which happened two and a half centuries
+ago. If I believe that Charles I died in his bed, I believe falsely: no
+degree of vividness in my belief, or of care in arriving at it, prevents
+it from being false, again because of what happened long ago, and not
+because of any intrinsic property of my belief. Hence, although truth
+and falsehood are properties of beliefs, they are properties dependent
+upon the relations of the beliefs to other things, not upon any internal
+quality of the beliefs.
+
+The third of the above requisites leads us to adopt the view--which has
+on the whole been commonest among philosophers--that truth consists in
+some form of correspondence between belief and fact. It is, however, by
+no means an easy matter to discover a form of correspondence to which
+there are no irrefutable objections. By this partly--and partly by the
+feeling that, if truth consists in a correspondence of thought with
+something outside thought, thought can never know when truth has been
+attained--many philosophers have been led to try to find some definition
+of truth which shall not consist in relation to something wholly outside
+belief. The most important attempt at a definition of this sort is the
+theory that truth consists in _coherence_. It is said that the mark of
+falsehood is failure to cohere in the body of our beliefs, and that it
+is the essence of a truth to form part of the completely rounded system
+which is The Truth.
+
+There is, however, a great difficulty in this view, or rather two great
+difficulties. The first is that there is no reason to suppose that
+only _one_ coherent body of beliefs is possible. It may be that, with
+sufficient imagination, a novelist might invent a past for the world
+that would perfectly fit on to what we know, and yet be quite different
+from the real past. In more scientific matters, it is certain that there
+are often two or more hypotheses which account for all the known facts
+on some subject, and although, in such cases, men of science endeavour
+to find facts which will rule out all the hypotheses except one, there
+is no reason why they should always succeed.
+
+In philosophy, again, it seems not uncommon for two rival hypotheses
+to be both able to account for all the facts. Thus, for example, it is
+possible that life is one long dream, and that the outer world has only
+that degree of reality that the objects of dreams have; but although
+such a view does not seem inconsistent with known facts, there is no
+reason to prefer it to the common-sense view, according to which other
+people and things do really exist. Thus coherence as the definition
+of truth fails because there is no proof that there can be only one
+coherent system.
+
+The other objection to this definition of truth is that it assumes the
+meaning of 'coherence' known, whereas, in fact, 'coherence' presupposes
+the truth of the laws of logic. Two propositions are coherent when both
+may be true, and are incoherent when one at least must be false. Now in
+order to know whether two propositions can both be true, we must
+know such truths as the law of contradiction. For example, the two
+propositions, 'this tree is a beech' and 'this tree is not a beech',
+are not coherent, because of the law of contradiction. But if the law of
+contradiction itself were subjected to the test of coherence, we should
+find that, if we choose to suppose it false, nothing will any longer
+be incoherent with anything else. Thus the laws of logic supply the
+skeleton or framework within which the test of coherence applies, and
+they themselves cannot be established by this test.
+
+For the above two reasons, coherence cannot be accepted as giving the
+_meaning_ of truth, though it is often a most important _test_ of truth
+after a certain amount of truth has become known.
+
+Hence we are driven back to _correspondence with fact_ as constituting
+the nature of truth. It remains to define precisely what we mean by
+'fact', and what is the nature of the correspondence which must subsist
+between belief and fact, in order that belief may be true.
+
+In accordance with our three requisites, we have to seek a theory of
+truth which (1) allows truth to have an opposite, namely falsehood, (2)
+makes truth a property of beliefs, but (3) makes it a property wholly
+dependent upon the relation of the beliefs to outside things.
+
+The necessity of allowing for falsehood makes it impossible to regard
+belief as a relation of the mind to a single object, which could be said
+to be what is believed. If belief were so regarded, we should find that,
+like acquaintance, it would not admit of the opposition of truth and
+falsehood, but would have to be always true. This may be made clear
+by examples. Othello believes falsely that Desdemona loves Cassio. We
+cannot say that this belief consists in a relation to a single object,
+'Desdemona's love for Cassio', for if there were such an object, the
+belief would be true. There is in fact no such object, and therefore
+Othello cannot have any relation to such an object. Hence his belief
+cannot possibly consist in a relation to this object.
+
+It might be said that his belief is a relation to a different object,
+namely 'that Desdemona loves Cassio'; but it is almost as difficult to
+suppose that there is such an object as this, when Desdemona does not
+love Cassio, as it was to suppose that there is 'Desdemona's love for
+Cassio'. Hence it will be better to seek for a theory of belief which
+does not make it consist in a relation of the mind to a single object.
+
+It is common to think of relations as though they always held between
+two terms, but in fact this is not always the case. Some relations
+demand three terms, some four, and so on. Take, for instance, the
+relation 'between'. So long as only two terms come in, the relation
+'between' is impossible: three terms are the smallest number that render
+it possible. York is between London and Edinburgh; but if London and
+Edinburgh were the only places in the world, there could be nothing
+which was between one place and another. Similarly _jealousy_ requires
+three people: there can be no such relation that does not involve three
+at least. Such a proposition as 'A wishes B to promote C's marriage with
+D' involves a relation of four terms; that is to say, A and B and C and
+D all come in, and the relation involved cannot be expressed otherwise
+than in a form involving all four. Instances might be multiplied
+indefinitely, but enough has been said to show that there are relations
+which require more than two terms before they can occur.
+
+The relation involved in _judging_ or _believing_ must, if falsehood is
+to be duly allowed for, be taken to be a relation between several terms,
+not between two. When Othello believes that Desdemona loves Cassio, he
+must not have before his mind a single object, 'Desdemona's love for
+Cassio', or 'that Desdemona loves Cassio ', for that would require that
+there should be objective falsehoods, which subsist independently of
+any minds; and this, though not logically refutable, is a theory to be
+avoided if possible. Thus it is easier to account for falsehood if
+we take judgement to be a relation in which the mind and the various
+objects concerned all occur severally; that is to say, Desdemona and
+loving and Cassio must all be terms in the relation which subsists when
+Othello believes that Desdemona loves Cassio. This relation, therefore,
+is a relation of four terms, since Othello also is one of the terms of
+the relation. When we say that it is a relation of four terms, we do not
+mean that Othello has a certain relation to Desdemona, and has the same
+relation to loving and also to Cassio. This may be true of some other
+relation than believing; but believing, plainly, is not a relation which
+Othello has to _each_ of the three terms concerned, but to _all_ of
+them together: there is only one example of the relation of believing
+involved, but this one example knits together four terms. Thus the
+actual occurrence, at the moment when Othello is entertaining his
+belief, is that the relation called 'believing' is knitting together
+into one complex whole the four terms Othello, Desdemona, loving, and
+Cassio. What is called belief or judgement is nothing but this relation
+of believing or judging, which relates a mind to several things other
+than itself. An _act_ of belief or of judgement is the occurrence
+between certain terms at some particular time, of the relation of
+believing or judging.
+
+We are now in a position to understand what it is that distinguishes a
+true judgement from a false one. For this purpose we will adopt certain
+definitions. In every act of judgement there is a mind which judges, and
+there are terms concerning which it judges. We will call the mind the
+_subject_ in the judgement, and the remaining terms the _objects_. Thus,
+when Othello judges that Desdemona loves Cassio, Othello is the subject,
+while the objects are Desdemona and loving and Cassio. The subject and
+the objects together are called the _constituents_ of the judgement.
+It will be observed that the relation of judging has what is called a
+'sense' or 'direction'. We may say, metaphorically, that it puts its
+objects in a certain _order_, which we may indicate by means of the
+order of the words in the sentence. (In an inflected language, the same
+thing will be indicated by inflections, e.g. by the difference between
+nominative and accusative.) Othello's judgement that Cassio loves
+Desdemona differs from his judgement that Desdemona loves Cassio, in
+spite of the fact that it consists of the same constituents, because the
+relation of judging places the constituents in a different order in the
+two cases. Similarly, if Cassio judges that Desdemona loves Othello,
+the constituents of the judgement are still the same, but their order is
+different. This property of having a 'sense' or 'direction' is one which
+the relation of judging shares with all other relations. The 'sense'
+of relations is the ultimate source of order and series and a host of
+mathematical concepts; but we need not concern ourselves further with
+this aspect.
+
+We spoke of the relation called 'judging' or 'believing' as knitting
+together into one complex whole the subject and the objects. In this
+respect, judging is exactly like every other relation. Whenever a
+relation holds between two or more terms, it unites the terms into a
+complex whole. If Othello loves Desdemona, there is such a complex whole
+as 'Othello's love for Desdemona'. The terms united by the relation may
+be themselves complex, or may be simple, but the whole which results
+from their being united must be complex. Wherever there is a relation
+which relates certain terms, there is a complex object formed of the
+union of those terms; and conversely, wherever there is a complex
+object, there is a relation which relates its constituents. When an act
+of believing occurs, there is a complex, in which 'believing' is the
+uniting relation, and subject and objects are arranged in a certain
+order by the 'sense' of the relation of believing. Among the objects,
+as we saw in considering 'Othello believes that Desdemona loves Cassio',
+one must be a relation--in this instance, the relation 'loving'. But
+this relation, as it occurs in the act of believing, is not the relation
+which creates the unity of the complex whole consisting of the subject
+and the objects. The relation 'loving', as it occurs in the act of
+believing, is one of the objects--it is a brick in the structure, not
+the cement. The cement is the relation 'believing'. When the belief is
+_true_, there is another complex unity, in which the relation which was
+one of the objects of the belief relates the other objects. Thus, e.g.,
+if Othello believes _truly_ that Desdemona loves Cassio, then there is
+a complex unity, 'Desdemona's love for Cassio', which is composed
+exclusively of the _objects_ of the belief, in the same order as they
+had in the belief, with the relation which was one of the objects
+occurring now as the cement that binds together the other objects of the
+belief. On the other hand, when a belief is _false_, there is no such
+complex unity composed only of the objects of the belief. If Othello
+believes _falsely_ that Desdemona loves Cassio, then there is no such
+complex unity as 'Desdemona's love for Cassio'.
+
+Thus a belief is _true_ when it _corresponds_ to a certain associated
+complex, and _false_ when it does not. Assuming, for the sake of
+definiteness, that the objects of the belief are two terms and a
+relation, the terms being put in a certain order by the 'sense' of
+the believing, then if the two terms in that order are united by the
+relation into a complex, the belief is true; if not, it is false. This
+constitutes the definition of truth and falsehood that we were in search
+of. Judging or believing is a certain complex unity of which a mind is
+a constituent; if the remaining constituents, taken in the order which
+they have in the belief, form a complex unity, then the belief is true;
+if not, it is false.
+
+Thus although truth and falsehood are properties of beliefs, yet they
+are in a sense extrinsic properties, for the condition of the truth of
+a belief is something not involving beliefs, or (in general) any mind
+at all, but only the _objects_ of the belief. A mind, which believes,
+believes truly when there is a _corresponding_ complex not involving the
+mind, but only its objects. This correspondence ensures truth, and its
+absence entails falsehood. Hence we account simultaneously for the two
+facts that beliefs (a) depend on minds for their _existence_, (b) do not
+depend on minds for their _truth_.
+
+We may restate our theory as follows: If we take such a belief as
+'Othello believes that Desdemona loves Cassio', we will call Desdemona
+and Cassio the _object-terms_, and loving the _object-relation_. If
+there is a complex unity 'Desdemona's love for Cassio', consisting of
+the object-terms related by the object-relation in the same order as
+they have in the belief, then this complex unity is called the _fact
+corresponding to the belief_. Thus a belief is true when there is a
+corresponding fact, and is false when there is no corresponding fact.
+
+It will be seen that minds do not _create_ truth or falsehood. They
+create beliefs, but when once the beliefs are created, the mind cannot
+make them true or false, except in the special case where they concern
+future things which are within the power of the person believing, such
+as catching trains. What makes a belief true is a _fact_, and this fact
+does not (except in exceptional cases) in any way involve the mind of
+the person who has the belief.
+
+Having now decided what we _mean_ by truth and falsehood, we have next
+to consider what ways there are of knowing whether this or that belief
+is true or false. This consideration will occupy the next chapter.
+
+CHAPTER XIII. KNOWLEDGE, ERROR, AND PROBABLE OPINION
+
+The question as to what we mean by truth and falsehood, which we
+considered in the preceding chapter, is of much less interest than the
+question as to how we can know what is true and what is false. This
+question will occupy us in the present chapter. There can be no doubt
+that _some_ of our beliefs are erroneous; thus we are led to inquire
+what certainty we can ever have that such and such a belief is not
+erroneous. In other words, can we ever _know_ anything at all, or do we
+merely sometimes by good luck believe what is true? Before we can attack
+this question, we must, however, first decide what we mean by 'knowing',
+and this question is not so easy as might be supposed.
+
+At first sight we might imagine that knowledge could be defined as 'true
+belief'. When what we believe is true, it might be supposed that we had
+achieved a knowledge of what we believe. But this would not accord
+with the way in which the word is commonly used. To take a very trivial
+instance: If a man believes that the late Prime Minister's last name
+began with a B, he believes what is true, since the late Prime Minister
+was Sir Henry Campbell Bannerman. But if he believes that Mr. Balfour
+was the late Prime Minister, he will still believe that the late Prime
+Minister's last name began with a B, yet this belief, though true,
+would not be thought to constitute knowledge. If a newspaper, by an
+intelligent anticipation, announces the result of a battle before any
+telegram giving the result has been received, it may by good fortune
+announce what afterwards turns out to be the right result, and it may
+produce belief in some of its less experienced readers. But in spite of
+the truth of their belief, they cannot be said to have knowledge. Thus
+it is clear that a true belief is not knowledge when it is deduced from
+a false belief.
+
+In like manner, a true belief cannot be called knowledge when it is
+deduced by a fallacious process of reasoning, even if the premisses from
+which it is deduced are true. If I know that all Greeks are men and that
+Socrates was a man, and I infer that Socrates was a Greek, I cannot be
+said to _know_ that Socrates was a Greek, because, although my premisses
+and my conclusion are true, the conclusion does not follow from the
+premisses.
+
+But are we to say that nothing is knowledge except what is validly
+deduced from true premisses? Obviously we cannot say this. Such a
+definition is at once too wide and too narrow. In the first place, it is
+too wide, because it is not enough that our premisses should be _true_,
+they must also be _known_. The man who believes that Mr. Balfour was the
+late Prime Minister may proceed to draw valid deductions from the true
+premiss that the late Prime Minister's name began with a B, but he
+cannot be said to _know_ the conclusions reached by these deductions.
+Thus we shall have to amend our definition by saying that knowledge
+is what is validly deduced from _known_ premisses. This, however, is a
+circular definition: it assumes that we already know what is meant
+by 'known premisses'. It can, therefore, at best define one sort
+of knowledge, the sort we call derivative, as opposed to intuitive
+knowledge. We may say: '_Derivative_ knowledge is what is validly
+deduced from premisses known intuitively'. In this statement there is
+no formal defect, but it leaves the definition of _intuitive_ knowledge
+still to seek.
+
+Leaving on one side, for the moment, the question of intuitive
+knowledge, let us consider the above suggested definition of derivative
+knowledge. The chief objection to it is that it unduly limits knowledge.
+It constantly happens that people entertain a true belief, which has
+grown up in them because of some piece of intuitive knowledge from which
+it is capable of being validly inferred, but from which it has not, as a
+matter of fact, been inferred by any logical process.
+
+Take, for example, the beliefs produced by reading. If the newspapers
+announce the death of the King, we are fairly well justified in
+believing that the King is dead, since this is the sort of announcement
+which would not be made if it were false. And we are quite amply
+justified in believing that the newspaper asserts that the King is
+dead. But here the intuitive knowledge upon which our belief is based
+is knowledge of the existence of sense-data derived from looking at
+the print which gives the news. This knowledge scarcely rises into
+consciousness, except in a person who cannot read easily. A child may be
+aware of the shapes of the letters, and pass gradually and painfully to
+a realization of their meaning. But anybody accustomed to reading
+passes at once to what the letters mean, and is not aware, except on
+reflection, that he has derived this knowledge from the sense-data
+called seeing the printed letters. Thus although a valid inference from
+the-letters to their meaning is possible, and _could_ be performed
+by the reader, it is not in fact performed, since he does not in fact
+perform any operation which can be called logical inference. Yet
+it would be absurd to say that the reader does not _know_ that the
+newspaper announces the King's death.
+
+We must, therefore, admit as derivative knowledge whatever is the result
+of intuitive knowledge even if by mere association, provided there _is_
+a valid logical connexion, and the person in question could become aware
+of this connexion by reflection. There are in fact many ways, besides
+logical inference, by which we pass from one belief to another: the
+passage from the print to its meaning illustrates these ways. These
+ways may be called 'psychological inference'. We shall, then, admit such
+psychological inference as a means of obtaining derivative knowledge,
+provided there is a discoverable logical inference which runs parallel
+to the psychological inference. This renders our definition of
+derivative knowledge less precise than we could wish, since the word
+'discoverable' is vague: it does not tell us how much reflection may be
+needed in order to make the discovery. But in fact 'knowledge' is not a
+precise conception: it merges into 'probable opinion', as we shall
+see more fully in the course of the present chapter. A very precise
+definition, therefore, should not be sought, since any such definition
+must be more or less misleading.
+
+The chief difficulty in regard to knowledge, however, does not arise
+over derivative knowledge, but over intuitive knowledge. So long as we
+are dealing with derivative knowledge, we have the test of intuitive
+knowledge to fall back upon. But in regard to intuitive beliefs, it is
+by no means easy to discover any criterion by which to distinguish
+some as true and others as erroneous. In this question it is scarcely
+possible to reach any very precise result: all our knowledge of truths
+is infected with some degree of doubt, and a theory which ignored this
+fact would be plainly wrong. Something may be done, however, to mitigate
+the difficulties of the question.
+
+Our theory of truth, to begin with, supplies the possibility of
+distinguishing certain truths as _self-evident_ in a sense which ensures
+infallibility. When a belief is true, we said, there is a corresponding
+fact, in which the several objects of the belief form a single complex.
+The belief is said to constitute _knowledge_ of this fact, provided
+it fulfils those further somewhat vague conditions which we have been
+considering in the present chapter. But in regard to any fact, besides
+the knowledge constituted by belief, we may also have the kind of
+knowledge constituted by _perception_ (taking this word in its widest
+possible sense). For example, if you know the hour of the sunset,
+you can at that hour know the fact that the sun is setting: this is
+knowledge of the fact by way of knowledge of _truths_; but you can also,
+if the weather is fine, look to the west and actually see the setting
+sun: you then know the same fact by the way of knowledge of _things_.
+
+Thus in regard to any complex fact, there are, theoretically, two ways
+in which it may be known: (1) by means of a judgement, in which its
+several parts are judged to be related as they are in fact related; (2)
+by means of _acquaintance_ with the complex fact itself, which may (in a
+large sense) be called perception, though it is by no means confined to
+objects of the senses. Now it will be observed that the second way of
+knowing a complex fact, the way of acquaintance, is only possible when
+there really is such a fact, while the first way, like all judgement,
+is liable to error. The second way gives us the complex whole, and is
+therefore only possible when its parts do actually have that relation
+which makes them combine to form such a complex. The first way, on the
+contrary, gives us the parts and the relation severally, and demands
+only the reality of the parts and the relation: the relation may not
+relate those parts in that way, and yet the judgement may occur.
+
+It will be remembered that at the end of Chapter XI we suggested that
+there might be two kinds of self-evidence, one giving an absolute
+guarantee of truth, the other only a partial guarantee. These two kinds
+can now be distinguished.
+
+We may say that a truth is self-evident, in the first and most absolute
+sense, when we have acquaintance with the fact which corresponds to
+the truth. When Othello believes that Desdemona loves Cassio, the
+corresponding fact, if his belief were true, would be 'Desdemona's
+love for Cassio'. This would be a fact with which no one could have
+acquaintance except Desdemona; hence in the sense of self-evidence that
+we are considering, the truth that Desdemona loves Cassio (if it were
+a truth) could only be self-evident to Desdemona. All mental facts, and
+all facts concerning sense-data, have this same privacy: there is only
+one person to whom they can be self-evident in our present sense, since
+there is only one person who can be acquainted with the mental things
+or the sense-data concerned. Thus no fact about any particular existing
+thing can be self-evident to more than one person. On the other hand,
+facts about universals do not have this privacy. Many minds may be
+acquainted with the same universals; hence a relation between universals
+may be known by acquaintance to many different people. In all cases
+where we know by acquaintance a complex fact consisting of certain terms
+in a certain relation, we say that the truth that these terms are so
+related has the first or absolute kind of self-evidence, and in these
+cases the judgement that the terms are so related _must_ be true. Thus
+this sort of self-evidence is an absolute guarantee of truth.
+
+But although this sort of self-evidence is an absolute guarantee of
+truth, it does not enable us to be _absolutely_ certain, in the case of
+any given judgement, that the judgement in question is true. Suppose
+we first perceive the sun shining, which is a complex fact, and thence
+proceed to make the judgement 'the sun is shining'. In passing from
+the perception to the judgement, it is necessary to analyse the given
+complex fact: we have to separate out 'the sun' and 'shining' as
+constituents of the fact. In this process it is possible to commit
+an error; hence even where a _fact_ has the first or absolute kind of
+self-evidence, a judgement believed to correspond to the fact is not
+absolutely infallible, because it may not really correspond to the
+fact. But if it does correspond (in the sense explained in the preceding
+chapter), then it _must_ be true.
+
+The second sort of self-evidence will be that which belongs to
+judgements in the first instance, and is not derived from direct
+perception of a fact as a single complex whole. This second kind of
+self-evidence will have degrees, from the very highest degree down to a
+bare inclination in favour of the belief. Take, for example, the case of
+a horse trotting away from us along a hard road. At first our certainty
+that we hear the hoofs is complete; gradually, if we listen intently,
+there comes a moment when we think perhaps it was imagination or the
+blind upstairs or our own heartbeats; at last we become doubtful whether
+there was any noise at all; then we _think_ we no longer hear anything,
+and at last we _know_ we no longer hear anything. In this process, there
+is a continual gradation of self-evidence, from the highest degree to
+the least, not in the sense-data themselves, but in the judgements based
+on them.
+
+Or again: Suppose we are comparing two shades of colour, one blue and
+one green. We can be quite sure they are different shades of colour; but
+if the green colour is gradually altered to be more and more like the
+blue, becoming first a blue-green, then a greeny-blue, then blue,
+there will come a moment when we are doubtful whether we can see any
+difference, and then a moment when we know that we cannot see any
+difference. The same thing happens in tuning a musical instrument, or in
+any other case where there is a continuous gradation. Thus self-evidence
+of this sort is a matter of degree; and it seems plain that the higher
+degrees are more to be trusted than the lower degrees.
+
+In derivative knowledge our ultimate premisses must have some degree of
+self-evidence, and so must their connexion with the conclusions deduced
+from them. Take for example a piece of reasoning in geometry. It is not
+enough that the axioms from which we start should be self-evident: it
+is necessary also that, at each step in the reasoning, the connexion of
+premiss and conclusion should be self-evident. In difficult reasoning,
+this connexion has often only a very small degree of self-evidence;
+hence errors of reasoning are not improbable where the difficulty is
+great.
+
+From what has been said it is evident that, both as regards intuitive
+knowledge and as regards derivative knowledge, if we assume that
+intuitive knowledge is trustworthy in proportion to the degree of its
+self-evidence, there will be a gradation in trustworthiness, from the
+existence of noteworthy sense-data and the simpler truths of logic and
+arithmetic, which may be taken as quite certain, down to judgements
+which seem only just more probable than their opposites. What we firmly
+believe, if it is true, is called _knowledge_, provided it is either
+intuitive or inferred (logically or psychologically) from intuitive
+knowledge from which it follows logically. What we firmly believe, if it
+is not true, is called _error_. What we firmly believe, if it is neither
+knowledge nor error, and also what we believe hesitatingly, because it
+is, or is derived from, something which has not the highest degree of
+self-evidence, may be called _probable opinion_. Thus the greater
+part of what would commonly pass as knowledge is more or less probable
+opinion.
+
+In regard to probable opinion, we can derive great assistance from
+_coherence_, which we rejected as the _definition_ of truth, but may
+often use as a _criterion_. A body of individually probable opinions,
+if they are mutually coherent, become more probable than any one of them
+would be individually. It is in this way that many scientific hypotheses
+acquire their probability. They fit into a coherent system of probable
+opinions, and thus become more probable than they would be in isolation.
+The same thing applies to general philosophical hypotheses. Often in a
+single case such hypotheses may seem highly doubtful, while yet, when
+we consider the order and coherence which they introduce into a mass of
+probable opinion, they become pretty nearly certain. This applies, in
+particular, to such matters as the distinction between dreams and
+waking life. If our dreams, night after night, were as coherent one with
+another as our days, we should hardly know whether to believe the dreams
+or the waking life. As it is, the test of coherence condemns the
+dreams and confirms the waking life. But this test, though it increases
+probability where it is successful, never gives absolute certainty,
+unless there is certainty already at some point in the coherent system.
+Thus the mere organization of probable opinion will never, by itself,
+transform it into indubitable knowledge.
+
+CHAPTER XIV. THE LIMITS OF PHILOSOPHICAL KNOWLEDGE
+
+In all that we have said hitherto concerning philosophy, we have
+scarcely touched on many matters that occupy a great space in the
+writings of most philosophers. Most philosophers--or, at any rate, very
+many--profess to be able to prove, by _a priori_ metaphysical reasoning,
+such things as the fundamental dogmas of religion, the essential
+rationality of the universe, the illusoriness of matter, the unreality
+of all evil, and so on. There can be no doubt that the hope of finding
+reason to believe such theses as these has been the chief inspiration of
+many life-long students of philosophy. This hope, I believe, is vain. It
+would seem that knowledge concerning the universe as a whole is not to
+be obtained by metaphysics, and that the proposed proofs that, in virtue
+of the laws of logic such and such things _must_ exist and such and such
+others cannot, are not capable of surviving a critical scrutiny. In
+this chapter we shall briefly consider the kind of way in which such
+reasoning is attempted, with a view to discovering whether we can hope
+that it may be valid.
+
+The great representative, in modern times, of the kind of view which
+we wish to examine, was Hegel (1770-1831). Hegel's philosophy is very
+difficult, and commentators differ as to the true interpretation of it.
+According to the interpretation I shall adopt, which is that of many, if
+not most, of the commentators and has the merit of giving an interesting
+and important type of philosophy, his main thesis is that everything
+short of the Whole is obviously fragmentary, and obviously incapable of
+existing without the complement supplied by the rest of the world. Just
+as a comparative anatomist, from a single bone, sees what kind of animal
+the whole must have been, so the metaphysician, according to Hegel,
+sees, from any one piece of reality, what the whole of reality must
+be--at least in its large outlines. Every apparently separate piece of
+reality has, as it were, hooks which grapple it to the next piece;
+the next piece, in turn, has fresh hooks, and so on, until the whole
+universe is reconstructed. This essential incompleteness appears,
+according to Hegel, equally in the world of thought and in the world of
+things. In the world of thought, if we take any idea which is
+abstract or incomplete, we find, on examination, that if we forget
+its incompleteness, we become involved in contradictions; these
+contradictions turn the idea in question into its opposite, or
+antithesis; and in order to escape, we have to find a new, less
+incomplete idea, which is the synthesis of our original idea and its
+antithesis. This new idea, though less incomplete than the idea we
+started with, will be found, nevertheless, to be still not wholly
+complete, but to pass into its antithesis, with which it must be
+combined in a new synthesis. In this way Hegel advances until he reaches
+the 'Absolute Idea', which, according to him, has no incompleteness,
+no opposite, and no need of further development. The Absolute Idea,
+therefore, is adequate to describe Absolute Reality; but all lower ideas
+only describe reality as it appears to a partial view, not as it is
+to one who simultaneously surveys the Whole. Thus Hegel reaches the
+conclusion that Absolute Reality forms one single harmonious system, not
+in space or time, not in any degree evil, wholly rational, and wholly
+spiritual. Any appearance to the contrary, in the world we know, can be
+proved logically--so he believes--to be entirely due to our fragmentary
+piecemeal view of the universe. If we saw the universe whole, as we may
+suppose God sees it, space and time and matter and evil and all striving
+and struggling would disappear, and we should see instead an eternal
+perfect unchanging spiritual unity.
+
+In this conception, there is undeniably something sublime, something to
+which we could wish to yield assent. Nevertheless, when the arguments
+in support of it are carefully examined, they appear to involve much
+confusion and many unwarrantable assumptions. The fundamental tenet
+upon which the system is built up is that what is incomplete must be not
+self-subsistent, but must need the support of other things before it can
+exist. It is held that whatever has relations to things outside itself
+must contain some reference to those outside things in its own nature,
+and could not, therefore, be what it is if those outside things did not
+exist. A man's nature, for example, is constituted by his memories and
+the rest of his knowledge, by his loves and hatreds, and so on; thus,
+but for the objects which he knows or loves or hates, he could not be
+what he is. He is essentially and obviously a fragment: taken as the
+sum-total of reality he would be self-contradictory.
+
+This whole point of view, however, turns upon the notion of the 'nature'
+of a thing, which seems to mean 'all the truths about the thing'. It is
+of course the case that a truth which connects one thing with another
+thing could not subsist if the other thing did not subsist. But a
+truth about a thing is not part of the thing itself, although it must,
+according to the above usage, be part of the 'nature' of the thing.
+If we mean by a thing's 'nature' all the truths about the thing, then
+plainly we cannot know a thing's 'nature' unless we know all the thing's
+relations to all the other things in the universe. But if the word
+'nature' is used in this sense, we shall have to hold that the thing
+may be known when its 'nature' is not known, or at any rate is not known
+completely. There is a confusion, when this use of the word 'nature' is
+employed, between knowledge of things and knowledge of truths. We may
+have knowledge of a thing by acquaintance even if we know very few
+propositions about it--theoretically we need not know any propositions
+about it. Thus, acquaintance with a thing does not involve knowledge of
+its 'nature' in the above sense. And although acquaintance with a thing
+is involved in our knowing any one proposition about a thing, knowledge
+of its 'nature', in the above sense, is not involved. Hence, (1)
+acquaintance with a thing does not logically involve a knowledge of its
+relations, and (2) a knowledge of some of its relations does not involve
+a knowledge of all of its relations nor a knowledge of its 'nature' in
+the above sense. I may be acquainted, for example, with my toothache,
+and this knowledge may be as complete as knowledge by acquaintance ever
+can be, without knowing all that the dentist (who is not acquainted
+with it) can tell me about its cause, and without therefore knowing its
+'nature' in the above sense. Thus the fact that a thing has relations
+does not prove that its relations are logically necessary. That is to
+say, from the mere fact that it is the thing it is we cannot deduce
+that it must have the various relations which in fact it has. This only
+_seems_ to follow because we know it already.
+
+It follows that we cannot prove that the universe as a whole forms a
+single harmonious system such as Hegel believes that it forms. And if we
+cannot prove this, we also cannot prove the unreality of space and time
+and matter and evil, for this is deduced by Hegel from the fragmentary
+and relational character of these things. Thus we are left to the
+piecemeal investigation of the world, and are unable to know the
+characters of those parts of the universe that are remote from our
+experience. This result, disappointing as it is to those whose hopes
+have been raised by the systems of philosophers, is in harmony with
+the inductive and scientific temper of our age, and is borne out by the
+whole examination of human knowledge which has occupied our previous
+chapters.
+
+Most of the great ambitious attempts of metaphysicians have proceeded by
+the attempt to prove that such and such apparent features of the actual
+world were self-contradictory, and therefore could not be real. The
+whole tendency of modern thought, however, is more and more in the
+direction of showing that the supposed contradictions were illusory, and
+that very little can be proved _a priori_ from considerations of what
+_must_ be. A good illustration of this is afforded by space and
+time. Space and time appear to be infinite in extent, and infinitely
+divisible. If we travel along a straight line in either direction, it
+is difficult to believe that we shall finally reach a last point,
+beyond which there is nothing, not even empty space. Similarly, if in
+imagination we travel backwards or forwards in time, it is difficult to
+believe that we shall reach a first or last time, with not even empty
+time beyond it. Thus space and time appear to be infinite in extent.
+
+Again, if we take any two points on a line, it seems evident that there
+must be other points between them however small the distance between
+them may be: every distance can be halved, and the halves can be halved
+again, and so on _ad infinitum_. In time, similarly, however little
+time may elapse between two moments, it seems evident that there will be
+other moments between them. Thus space and time appear to be infinitely
+divisible. But as against these apparent facts--infinite extent and
+infinite divisibility--philosophers have advanced arguments tending to
+show that there could be no infinite collections of things, and that
+therefore the number of points in space, or of instants in time, must
+be finite. Thus a contradiction emerged between the apparent nature of
+space and time and the supposed impossibility of infinite collections.
+
+Kant, who first emphasized this contradiction, deduced the impossibility
+of space and time, which he declared to be merely subjective; and since
+his time very many philosophers have believed that space and time are
+mere appearance, not characteristic of the world as it really is. Now,
+however, owing to the labours of the mathematicians, notably Georg
+Cantor, it has appeared that the impossibility of infinite collections
+was a mistake. They are not in fact self-contradictory, but only
+contradictory of certain rather obstinate mental prejudices. Hence the
+reasons for regarding space and time as unreal have become inoperative,
+and one of the great sources of metaphysical constructions is dried up.
+
+The mathematicians, however, have not been content with showing that
+space as it is commonly supposed to be is possible; they have shown also
+that many other forms of space are equally possible, so far as logic
+can show. Some of Euclid's axioms, which appear to common sense to be
+necessary, and were formerly supposed to be necessary by philosophers,
+are now known to derive their appearance of necessity from our mere
+familiarity with actual space, and not from any _a priori_ logical
+foundation. By imagining worlds in which these axioms are false, the
+mathematicians have used logic to loosen the prejudices of common
+sense, and to show the possibility of spaces differing--some more, some
+less--from that in which we live. And some of these spaces differ so
+little from Euclidean space, where distances such as we can measure are
+concerned, that it is impossible to discover by observation whether our
+actual space is strictly Euclidean or of one of these other kinds.
+Thus the position is completely reversed. Formerly it appeared that
+experience left only one kind of space to logic, and logic showed this
+one kind to be impossible. Now, logic presents many kinds of space as
+possible apart from experience, and experience only partially decides
+between them. Thus, while our knowledge of what is has become less
+than it was formerly supposed to be, our knowledge of what may be is
+enormously increased. Instead of being shut in within narrow walls, of
+which every nook and cranny could be explored, we find ourselves in an
+open world of free possibilities, where much remains unknown because
+there is so much to know.
