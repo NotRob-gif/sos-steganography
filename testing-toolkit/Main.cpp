@@ -1269,6 +1269,8 @@ void writeExperimentCsvHeader(
         << "planet_2,"
         << "distance_1_km,"
         << "distance_2_km,"
+        << "distance_1_km_rounded,"
+        << "distance_2_km_rounded,"
         << "celestial_seed,"
         << "wrong_seed,"
         << "cover_characters,"
@@ -1305,6 +1307,24 @@ void writeExperimentCsvHeader(
         << "encoded_file\n";
 }
 
+// ------------------------------------------------------------
+// formatExactDouble: write a double with 17 significant digits.
+//
+// 17 significant digits are always enough to get back the exact
+// same double when the text is read again, so every distance in
+// the CSV can be fed back into the seed calculation.
+// ------------------------------------------------------------
+std::string formatExactDouble(double value)
+{
+    std::ostringstream text;
+
+    text
+        << std::setprecision(17)
+        << value;
+
+    return text.str();
+}
+
 void writeExperimentCsvRow(
     std::ofstream& file,
     const ExperimentResult& r
@@ -1329,9 +1349,13 @@ void writeExperimentCsvRow(
         << ","
         << csvEscape(r.planet2)
         << ","
-        << r.distance1Km
+        << formatExactDouble(r.distance1Km)
         << ","
-        << r.distance2Km
+        << formatExactDouble(r.distance2Km)
+        << ","
+        << cdp::roundDistanceKm(r.distance1Km)
+        << ","
+        << cdp::roundDistanceKm(r.distance2Km)
         << ","
         << r.celestialSeed
         << ","
