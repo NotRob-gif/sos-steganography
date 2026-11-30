@@ -40,7 +40,7 @@ Working rules:
 - [x] Full-precision distances and rounded-km columns in the CSV.
 - [x] Rerun Phase 2 as `results/phase2_v2_*` (500/500 on all three checks; two runs byte-identical; all 500 seeds recomputed from the CSV by `tools/verify_phase2_seeds.py`).
 - [x] Regenerate `encoded_cover_msg1/2.txt` with v2 (seeds 6548499954817075681 and 2565363011890479196; both byte-identical to the Python reference; 2,081 / 90,346 characters differ = 2.3034%).
-- [ ] README "Algorithm versions" section.
+- [x] README "Algorithm Versions" section (also fixed the 55.98% and "1,404.08000" figures from the M2 list, via the v1/v2 table).
 
 ### M2: tests and robustness (#3, #9, #10, #11, README items). Branch `m2-robustness`, tag `v2.1`
 Not started.

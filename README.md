@@ -46,6 +46,8 @@ Results:
 
 After updating the toolkit to support the GitHub dataset path, I ran another 500-experiment verification session. It again completed all 500 experiments successfully.
 
+I then replaced the placement algorithm with a portable version 2 (integer seed derivation and a self-defined shuffle, checked by golden-vector tests) and reran all 500 experiments: again 500 / 500 on every check. See [Algorithm Versions](#algorithm-versions).
+
 ### Phase 3 - Detection and Steganalysis
 
 **Status:** Next
@@ -184,17 +186,20 @@ Earth to Jupiter:  913,875,674.78 km
 
 ## Building the Celestial Seed
 
-The program uses the relationship between two planetary distances to create a deterministic starting value.
+The program turns two planetary distances and a message number into a deterministic 64-bit seed.
 
-The current process:
+The current process (algorithm v2):
 
-1. Calculate the ratio between the two distances.
-2. Multiply the ratio by 1,000,000.
-3. Multiply that value by the primary planet distance.
-4. Reduce the result into a manageable numeric range.
-5. XOR the result with messageNum.
+1. Round each distance to the nearest whole kilometre.
+2. Mix messageNum with a fixed domain constant (`"CDP-v2-s"`) using SplitMix64.
+3. Mix in the second rounded distance with SplitMix64.
+4. Mix in the first rounded distance with SplitMix64.
 
-Changing messageNum changes the final seed and therefore changes the shuffled embedding positions.
+SplitMix64 is a small, published 64-bit mixing function. It is not cryptography; it only spreads whole numbers into a well-mixed seed in a way every compiler computes identically.
+
+Changing messageNum, either distance, or the order of the planets changes the final seed and therefore changes the shuffled embedding positions.
+
+The original v1 process (ratio × 1,000,000 × distance, reduced modulo 1,000,000,007, XOR messageNum) is described under [Algorithm Versions](#algorithm-versions).
 
 ## Security Note
 
@@ -226,7 +231,7 @@ Those positions become possible locations for hidden bits.
 
 Instead of always embedding bits in the first available eligible positions, CDP uses the celestial seed with C++'s `std::mt19937_64` pseudorandom number generator.
 
-The program then shuffles the eligible-position list using `std::shuffle`.
+The program then shuffles the eligible-position list with a Fisher-Yates shuffle whose random choices come from `cdp::uniformBelow`, a bias-free rejection-sampling draw on the raw generator output. Both are defined in `cdp_core`, so the shuffled order is the same on every compiler (algorithm v1 used `std::shuffle`, whose exact behaviour differs between standard libraries).
 
 ```
 Same seed
@@ -290,13 +295,16 @@ Original cover:
 - Required positions: 2,360
 - Capacity result: PASS
 
-The Phase 1 jitter test compared two encoded outputs where only messageNum changed.
+The Phase 1 jitter test compared two encoded outputs where only messageNum changed (messageNum 1 vs 2, Mars and Jupiter barycenters on 2026 SEP 12 12:00:00 UTC).
 
-- Characters compared: 90,346
-- Different positions: 2,115
-- Difference percent: 2.3410%
+| | Algorithm v1 | Algorithm v2 |
+|---|---|---|
+| Characters compared | 90,346 | 90,346 |
+| Different positions | 2,115 | 2,081 |
+| Difference percent | 2.3410% | 2.3034% |
+| Seed (messageNum 2) | 18,937,626 | 2,565,363,011,890,479,196 |
 
-Both versions successfully recovered the same original hidden message.
+In both versions, both encoded covers recovered the same original hidden message. The committed `encoded_cover_msg1.txt` / `encoded_cover_msg2.txt` are the v2 outputs; the v1 files are available at tag `phase2-v1`.
 
 ## Phase 2 Testing Toolkit
 
@@ -361,40 +369,82 @@ These checks verify implementation behavior. They do not prove cryptographic sec
 
 ## 500-Experiment Results
 
-The first full Phase 2 run produced:
+Both runs used 100 synthetic covers × 5 runs = 500 experiments with master seed `2672600482584227309`. The v2 run uses the same master seed, but because the session generator changed too (see [Algorithm Versions](#algorithm-versions)), it draws different messages, dates and planet pairs, so the two runs are comparable in aggregate, not row by row.
 
-- Cover files tested: 100
-- Runs per cover: 5
-- Total experiments: 500
+| | v1 (`results/phase2_500_*`) | v2 (`results/phase2_v2_*`) |
+|---|---|---|
+| Correct-seed decode passes | 500 / 500 | 500 / 500 |
+| Repeatability passes | 500 / 500 | 500 / 500 |
+| Wrong-seed rejection passes | 500 / 500 | 500 / 500 |
+| Mean cover modification | 2.2047% | 2.2011% |
+| Median cover modification | 2.1763% | 2.2051% |
+| Mean eligible-position change | 27.98% | 27.92% |
+| Mean capacity utilization | 55.95% | 55.83% |
+| Mean changed words | 1,404.08 | 1,402.01 |
+| Mean runtime per experiment | 12.3 ms* | 2.39 ms |
 
-- Correct-seed decode passes: 500 / 500
-- Repeatability passes: 500 / 500
-- Wrong-seed rejection passes: 500 / 500
-
-- Mean cover modification: 2.2%
-- Median cover modification: 2.2%
-- Mean eligible-position change: 27.9%
-- Mean capacity utilization: 55.98%
-- Mean changed words: 1,404.08000
-- Mean runtime per experiment: 12.3 ms
+\* The published v1 run was timed in a different environment. Re-running v1 on the same machine as v2 gives 2.30 ms, so v2's portable shuffle costs about 0.1 ms per experiment.
 
 The saved results are stored under:
 
 ```
 results/
-├── phase2_500_experiments.csv
-└── phase2_500_summary.txt
+├── phase2_500_experiments.csv   (v1, as published)
+├── phase2_500_summary.txt
+├── phase2_v2_experiments.csv    (v2)
+└── phase2_v2_summary.txt
 ```
 
-These results show that the current implementation behaved consistently under the tested conditions.
+For v2, every seed can be recomputed from the CSV (`distance_*_km` has 17 significant digits and `distance_*_km_rounded` holds the whole-km values):
+
+```
+python tools/verify_phase2_seeds.py results/phase2_v2_experiments.csv
+500 / 500 seeds recomputed exactly from the CSV
+```
+
+These results show that the implementation behaved consistently under the tested conditions.
 
 They do not establish:
 
 - cryptographic security
 - resistance to steganalysis
 - natural-language stealth
-- cross-platform deterministic compatibility
 - safe real-world communication
+
+## Algorithm Versions
+
+CDP has two versions of the placement algorithm. Version 2 exists because version 1 was not reproducible across compilers.
+
+**Why v1 was not portable**
+
+1. **Seed math used `long double`.** v1 computed `distance1² / distance2 × 1,000,000`, took the remainder modulo 1,000,000,007 and truncated it. `long double` is 64-bit on MSVC, 80-bit on GCC/Clang for x86-64 Linux and 128-bit on Linux ARM64. The intermediate value reaches about 10¹⁷ (130 of the 500 v1 runs exceeded 2⁵³, where a double can no longer hold every whole number), so the seed depended on rounding noise. Re-computing all 500 v1 seeds with 80-bit precision changes **146 of 500 (29%)**.
+2. **`std::shuffle` is implementation-defined.** The C++ standard fully defines `std::mt19937_64`, but not how `std::shuffle` or `std::uniform_int_distribution` turn its output into choices. MSVC, libstdc++ and libc++ produce different permutations from the same seed.
+3. **Small seed space.** v1 seeds were below about 2³², even though the generator accepts 64 bits.
+
+**What v2 changed**
+
+| | v1 | v2 |
+|---|---|---|
+| Distance input | full `double` | rounded to whole km (`llround`) |
+| Seed mixing | `long double` arithmetic, `fmod`, XOR messageNum | SplitMix64 over whole numbers |
+| Seed size | about 32 bits | 64 bits |
+| Bounded random choice | `std::uniform_int_distribution` | `cdp::uniformBelow` (rejection sampling, `threshold = (0 − n) % n`) |
+| Shuffle | `std::shuffle` | `cdp::fisherYatesShuffle` |
+| Toolkit session generator | standard distributions | `cdp::uniformBelow` |
+| Dependencies | unpinned downloads | CSPICE N0067 and both kernels pinned by SHA-256 |
+
+**How v2 is checked**
+
+- `tests/golden/make_golden.py` is an independent Python implementation of v2, written from the definitions above. It checks MT19937-64 against the C++ standard's conformance value and generates the expected values in `tests/golden_vectors.inc`.
+- CDP-Tests (`tests/`) checks the C++ code against those values: generator output, bounded draws (including powers of two and a value that forces redraws), shuffles, SplitMix64, rounding, seeds and a full encode. It needs no CSPICE or kernels.
+- The GitHub Actions workflow runs CDP-Tests with MSVC, GCC and Clang on pushes to `main`.
+- The Phase 1 covers and all 500 v2 Phase 2 seeds were reproduced by the Python reference.
+
+**Remaining caveat**
+
+Rounding to whole kilometres makes a platform difference very unlikely to change a seed, but not impossible: if a distance lands within about 10⁻⁷ km of a .5 km boundary, a tiny difference in the distance can round it the other way. Pinning the CSPICE version and kernel files keeps the distances themselves identical.
+
+Tag `phase2-v1` preserves the v1 code exactly as it produced `results/phase2_500_*`.
 
 ## Current Research Limitations
 
@@ -437,9 +487,7 @@ The celestial seed and dyslexic jitter are not intended to replace encryption.
 
 **Cross-Platform Reproducibility**
 
-The current implementation was developed and tested using Visual Studio on Windows.
-
-Exact `std::shuffle` behavior can depend on the C++ standard-library implementation, so cross-platform deterministic compatibility has not yet been proven.
+Algorithm v2 is designed to give identical results on every compiler, and CDP-Tests checks it against independent golden vectors. Locally it has been verified with MSVC on Windows; GCC and Clang are covered by the GitHub Actions workflow, which runs after a push to `main`. Seeds also depend on the CSPICE version and kernel files, which are pinned by SHA-256.
 
 ## What This Project Is Not
 
@@ -460,10 +508,13 @@ If confidentiality is added, the plan is to use established encryption rather th
 ```
 .
 ├── README.md
+├── PROGRESS.md
 ├── .gitignore
 ├── .gitattributes
 ├── cdp_core.h
 ├── cdp_core.cpp
+├── cdp_celestial.h
+├── cdp_celestial.cpp
 ├── Main.cpp
 ├── CDP-Experiment.slnx
 ├── CDP-Experiment.vcxproj
@@ -480,16 +531,33 @@ If confidentiality is added, the plan is to use established encryption rather th
 │   ├── Main.cpp
 │   └── README.md
 │
+├── tests/
+│   ├── CDP-Tests.vcxproj
+│   ├── CMakeLists.txt
+│   ├── test_main.cpp
+│   ├── golden_vectors.inc      (generated)
+│   └── golden/
+│       ├── make_golden.py      (independent Python reference)
+│       └── cover_small.txt
+│
+├── tools/
+│   └── verify_phase2_seeds.py
+│
+├── .github/workflows/
+│   └── tests.yml
+│
 ├── results/
 │   ├── phase2_500_experiments.csv
-│   └── phase2_500_summary.txt
+│   ├── phase2_500_summary.txt
+│   ├── phase2_v2_experiments.csv
+│   └── phase2_v2_summary.txt
 │
 └── dataset/
     └── synthetic-covers/
         └── 100 synthetic cover text files
 ```
 
-The CDP algorithm itself (celestial seed, eligible positions, embedding and extraction) lives in `cdp_core.h` / `cdp_core.cpp`. Both the Phase 1 program (`Main.cpp`) and the Phase 2 toolkit (`testing-toolkit/Main.cpp`) use this one shared copy, so the Phase 2 results test the same code that Phase 1 runs.
+The CDP algorithm itself (celestial seed, eligible positions, embedding and extraction) lives in `cdp_core.h` / `cdp_core.cpp`; the CSPICE distance call lives in `cdp_celestial.h` / `cdp_celestial.cpp`. Both the Phase 1 program (`Main.cpp`) and the Phase 2 toolkit (`testing-toolkit/Main.cpp`) use this one shared copy, so the Phase 2 results test the same code that Phase 1 runs.
 
 Generated Phase 2 session folders are intentionally not committed.
 
