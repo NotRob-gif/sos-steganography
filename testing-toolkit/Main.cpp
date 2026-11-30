@@ -576,20 +576,42 @@ MutationStatistics analyzeMutations(
 // Their purpose is to provide different payload bit patterns.
 // ============================================================
 
+// ------------------------------------------------------------
+// randomInRange: a whole number from low to high (inclusive).
+//
+// Built on cdp::uniformBelow instead of
+// std::uniform_int_distribution, because the standard does not
+// define exactly how that distribution uses the generator, so
+// MSVC, GCC and Clang would produce different test sessions
+// from the same master seed.
+// ------------------------------------------------------------
+std::uint64_t randomInRange(
+    std::mt19937_64& rng,
+    std::uint64_t low,
+    std::uint64_t high
+)
+{
+    return
+        low +
+        cdp::uniformBelow(
+            rng,
+            high - low + 1
+        );
+}
+
 std::string randomChoice(
     const std::vector<std::string>& values,
     std::mt19937_64& rng
 )
 {
-    std::uniform_int_distribution<std::size_t>
-        distribution(
-            0,
-            values.size() - 1
-        );
-
     return
         values[
-            distribution(rng)
+            static_cast<std::size_t>(
+                cdp::uniformBelow(
+                    rng,
+                    values.size()
+                )
+            )
         ];
 }
 
@@ -775,60 +797,38 @@ std::string generateRandomUtcTime(
         "SEP", "OCT", "NOV", "DEC"
     };
 
-    std::uniform_int_distribution<int>
-        yearDistribution(
-            2020,
-            2035
-        );
-
-    std::uniform_int_distribution<int>
-        monthDistribution(
-            0,
-            11
-        );
-
-    // Day 1-28 guarantees a valid date in every month.
-    std::uniform_int_distribution<int>
-        dayDistribution(
-            1,
-            28
-        );
-
-    std::uniform_int_distribution<int>
-        hourDistribution(
-            0,
-            23
-        );
-
-    std::uniform_int_distribution<int>
-        minuteSecondDistribution(
-            0,
-            59
-        );
-
     for (;;)
     {
+        // Draw each part in a fixed order, so the same master
+        // seed always produces the same dates.
+        const std::uint64_t year   = randomInRange(rng, 2020, 2035);
+        const std::uint64_t month  = randomInRange(rng, 0, 11);
+
+        // Day 1-28 guarantees a valid date in every month.
+        const std::uint64_t day    = randomInRange(rng, 1, 28);
+        const std::uint64_t hour   = randomInRange(rng, 0, 23);
+        const std::uint64_t minute = randomInRange(rng, 0, 59);
+        const std::uint64_t second = randomInRange(rng, 0, 59);
+
         std::ostringstream value;
 
         value
-            << yearDistribution(rng)
+            << year
             << " "
-            << months[
-                monthDistribution(rng)
-            ]
+            << months[month]
             << " "
             << std::setw(2)
             << std::setfill('0')
-            << dayDistribution(rng)
+            << day
             << " "
             << std::setw(2)
-            << hourDistribution(rng)
+            << hour
             << ":"
             << std::setw(2)
-            << minuteSecondDistribution(rng)
+            << minute
             << ":"
             << std::setw(2)
-            << minuteSecondDistribution(rng)
+            << second
             << " UTC";
 
         const std::string result =
@@ -1999,12 +1999,6 @@ int main()
         std::unordered_set<std::uint64_t>
             usedMessageNumbers;
 
-        std::uniform_int_distribution<std::uint64_t>
-            messageNumberDistribution(
-                1ULL,
-                4000000000ULL
-            );
-
         // Five balanced payload-length bands.
         const std::vector<
             std::pair<std::size_t, std::size_t>
@@ -2087,15 +2081,13 @@ int main()
                     (runNumber - 1) %
                     lengthBands.size();
 
-                std::uniform_int_distribution<std::size_t>
-                    lengthDistribution(
-                        lengthBands[bandIndex].first,
-                        lengthBands[bandIndex].second
-                    );
-
                 const std::size_t requestedLength =
-                    lengthDistribution(
-                        rng
+                    static_cast<std::size_t>(
+                        randomInRange(
+                            rng,
+                            lengthBands[bandIndex].first,
+                            lengthBands[bandIndex].second
+                        )
                     );
 
                 const std::string message =
@@ -2146,8 +2138,10 @@ int main()
                 for (;;)
                 {
                     const std::uint64_t candidate =
-                        messageNumberDistribution(
-                            rng
+                        randomInRange(
+                            rng,
+                            1,
+                            4000000000ULL
                         );
 
                     if (

@@ -33,7 +33,7 @@ Working rules:
 ### M1: portable algorithm v2 (#1, #2, #5, #14, #15). Branch `m1-portable-v2`, tag `v2.0`
 - [x] Bounded draw `uniformBelow` (threshold `(0 - n) % n`) and Fisher-Yates shuffle replace `std::shuffle` and `uniform_int_distribution`.
 - [x] Integer seed derivation: `llround` km + SplitMix64.
-- [ ] Toolkit session generation uses `uniformBelow`.
+- [x] Toolkit session generation uses `uniformBelow`.
 - [ ] CDP-Tests project with golden vectors (no kernels needed); `getPlanetDistance` moved to `cdp_celestial.cpp`.
 - [ ] GitHub Actions workflow (push to main + manual only).
 - [ ] Pinned SHA-256 checks in `setup_dependencies.ps1`.
