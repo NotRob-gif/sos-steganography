@@ -33,6 +33,9 @@ toolkit_results/
 build/
 build-*/
 
+# Python bytecode
+__pycache__/
+
 # OS/editor noise
 Thumbs.db
 Desktop.ini
