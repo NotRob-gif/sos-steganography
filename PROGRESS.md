@@ -19,8 +19,8 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M3, Phase 3 CDP-Detector v0.1 (next)
-- **Branch:** `main`
+- **Milestone:** M3, Phase 3 CDP-Detector v0.1 (BLOCKED, see M3)
+- **Branch:** `m3-detector`
 - **Last tag:** `v2.1`
 
 ## Milestones
@@ -55,7 +55,14 @@ Working rules:
 - [x] Pre-merge verification: Debug/Release rebuilds with no new warnings; CDP-Tests 2145/2145 (incl. 6 CSPICE tests) in Debug and Release, CMake build passes; Phase 1 SUCCESS and option checks (custom run, --help, typo, unknown SPICE body); toolkit two runs byte-identical and identical to `results/phase2_v2_experiments.csv`, near misses all in range; forced failure gives 1 ERROR row of 101 and exit 1; clean tree.
 
 ### M3: Phase 3, CDP-Detector v0.1 (#12, #13). Branch `m3-detector`, tag `phase3-v0.1`
-Not started.
+**BLOCKED (2026-11-30): waiting on Project Gutenberg / owner decision.**
+- Before downloading, the Gutenberg robot access policy (https://www.gutenberg.org/policy/robot_access.html) and licence (https://www.gutenberg.org/policy/license.html) were fetched to confirm mirror, rate limit, file layout and redistribution terms. Both returned HTTP 503 with `Retry-After: 21600` (6 hours).
+- Nothing was downloaded. Per the plan (follow the robot policy; stop on licensing questions; stop if a dependency is unavailable), work stopped here.
+- To resume: re-read both pages after the Retry-After window. If they confirm mirror use with rate limiting and allow redistribution of public-domain texts with the Gutenberg header/footer removed, continue with step 1 (dataset). Otherwise ask the owner.
+- [ ] Dataset (tools script, `dataset/gutenberg-covers/`, manifest, quality gate, frame-capacity report).
+- [ ] CDP-Detector project, features, logistic regression.
+- [ ] Experiments and `results/phase3_*`.
+- [ ] README Phase 3 section.
 
 ### M4: Phase 4 encryption (#6). Branch `m4-encryption`, tag `phase4-v1`
 Not started.
