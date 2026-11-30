@@ -1,0 +1,49 @@
+# CDP-Tests on three compilers.
+#
+# Proves that CDP algorithm v2 gives identical results on
+# MSVC (Windows), GCC (Linux) and Clang (macOS): every platform
+# must match the same golden vectors.
+#
+# Runs only on pushes to main and when started by hand
+# (Actions tab -> "CDP tests" -> "Run workflow"), to save
+# Actions minutes on a private repository.
+
+name: CDP tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure (CMake)
+        run: cmake -S tests -B build-tests -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build-tests --config Release
+
+      - name: Run CDP-Tests
+        run: ctest --test-dir build-tests -C Release --output-on-failure
+
+      # The golden vectors must be exactly what the independent
+      # Python reference produces (checked once, on Linux).
+      - name: Golden vectors are up to date
+        if: runner.os == 'Linux'
+        run: |
+          python3 tests/golden/make_golden.py
+          git diff --exit-code -- tests/golden_vectors.inc

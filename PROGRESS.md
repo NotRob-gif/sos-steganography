@@ -35,7 +35,7 @@ Working rules:
 - [x] Integer seed derivation: `llround` km + SplitMix64.
 - [x] Toolkit session generation uses `uniformBelow`.
 - [x] CDP-Tests project with golden vectors (no kernels needed); `getPlanetDistance` moved to `cdp_celestial.cpp`.
-- [ ] GitHub Actions workflow (push to main + manual only).
+- [x] GitHub Actions workflow (push to main + manual only).
 - [ ] Pinned SHA-256 checks in `setup_dependencies.ps1`.
 - [ ] Full-precision distances and rounded-km columns in the CSV.
 - [ ] Rerun Phase 2 as `results/phase2_v2_*`; recompute all seeds from the CSV.
