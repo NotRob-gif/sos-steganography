@@ -14,57 +14,42 @@
 
 
 // ============================================================
-// 13. COMPARE TWO ENCODED COVER FILES
+// COMPARE TWO ENCODINGS (DYSLEXIC JITTER CHECK)
 // ============================================================
 //
 // PURPOSE:
 //
-// Compare:
+// The same message is encoded into the same cover twice, with
+// two different message numbers, in this run. If changing the
+// message number changes the jitter positions, the two encoded
+// covers must NOT be identical.
 //
-// encoded_cover_msg1.txt
+// Returns true (PASS) if they differ.
 //
-// with:
-//
-// encoded_cover_msg2.txt
-//
-// character-by-character.
-//
-// If changing messageNum changes the jitter positions,
-// these files should NOT be identical.
-//
-void compareEncodedCovers(
-    const std::string& file1Path,
-    const std::string& file2Path
+bool compareEncodings(
+    const std::string& encodedA,
+    const std::string& encodedB,
+    std::uint64_t messageNumA,
+    std::uint64_t messageNumB
 )
 {
-    std::string file1 =
-        cdp::readTextFile(file1Path);
-
-    std::string file2 =
-        cdp::readTextFile(file2Path);
-
-
-    // Both should come from the same original cover.txt,
-    // so they should have exactly the same file length.
-    if (file1.size() != file2.size())
+    // Both come from the same cover, so they have the same length.
+    if (encodedA.size() != encodedB.size())
     {
         std::cout
             << "\nJITTER COMPARISON ERROR\n"
-            << "The encoded files have different lengths.\n";
+            << "The two encodings have different lengths.\n";
 
-        return;
+        return false;
     }
 
 
     std::size_t differences = 0;
 
-
     // Compare every character.
-    for (std::size_t i = 0;
-        i < file1.size();
-        ++i)
+    for (std::size_t i = 0; i < encodedA.size(); ++i)
     {
-        if (file1[i] != file2[i])
+        if (encodedA[i] != encodedB[i])
         {
             ++differences;
         }
@@ -73,25 +58,26 @@ void compareEncodedCovers(
 
     double differencePercent = 0.0;
 
-    if (!file1.empty())
+    if (!encodedA.empty())
     {
         differencePercent =
-            (
-                static_cast<double>(differences)
-                /
-                static_cast<double>(file1.size())
-                )
-            * 100.0;
+            static_cast<double>(differences) /
+            static_cast<double>(encodedA.size()) *
+            100.0;
     }
 
 
     std::cout
-        << "\nJITTER COMPARISON\n"
+        << "\nJITTER COMPARISON (messageNum "
+        << messageNumA
+        << " vs "
+        << messageNumB
+        << ")\n"
         << "====================================\n";
 
     std::cout
         << "Characters compared: "
-        << file1.size()
+        << encodedA.size()
         << "\n";
 
     std::cout
@@ -115,14 +101,15 @@ void compareEncodedCovers(
             << "\nRESULT: PASS\n"
             << "Changing messageNum produced a different "
             << "dyslexic jitter pattern.\n";
+
+        return true;
     }
 
-    else
-    {
-        std::cout
-            << "\nRESULT: FAIL\n"
-            << "The two encoded covers are identical.\n";
-    }
+    std::cout
+        << "\nRESULT: FAIL\n"
+        << "The two encoded covers are identical.\n";
+
+    return false;
 }
 
 
@@ -218,12 +205,11 @@ int main()
         // MESSAGE NUMBER
         // ====================================================
         //
-        // Change this to 1 or 2 when creating new tests.
-        //
-        // Your saved encoded_cover_msg1.txt and
-        // encoded_cover_msg2.txt are NOT overwritten by this.
-        //
         std::uint64_t messageNum = 2;
+
+        // The jitter check encodes the same message a second
+        // time with this message number and compares the two.
+        std::uint64_t compareMessageNum = 1;
 
 
         // ====================================================
@@ -381,8 +367,6 @@ int main()
 
 
         // Save current run.
-        //
-        // This does NOT overwrite your saved msg1/msg2 files.
         cdp::writeTextFile(
             "encoded_cover.txt",
             encodedCover
@@ -431,6 +415,8 @@ int main()
             << "====================================\n";
 
 
+        bool allPassed = true;
+
         if (secretMessage == recoveredMessage)
         {
             std::cout
@@ -445,40 +431,52 @@ int main()
                 << "FAILED\n"
                 << "Recovered message does not match "
                 << "secret.txt.\n";
+
+            allPassed = false;
         }
 
 
         // ====================================================
-        // COMPARE SAVED MESSAGE #1 AND MESSAGE #2 COVERS
+        // DYSLEXIC JITTER CHECK (SAME RUN)
         // ====================================================
         //
-        // We only run this comparison if BOTH files exist.
-        //
-        // This prevents an error if one of them is missing.
+        // Encode the same message again with a second message
+        // number, check that it also decodes, and compare the
+        // two encoded covers. Nothing here reads files from an
+        // earlier run.
         //
 
-        if (
-            std::filesystem::exists(
-                "encoded_cover_msg1.txt"
-            )
-            &&
-            std::filesystem::exists(
-                "encoded_cover_msg2.txt"
-            )
-            )
-        {
-            compareEncodedCovers(
-                "encoded_cover_msg1.txt",
-                "encoded_cover_msg2.txt"
+        const std::uint64_t compareSeed =
+            cdp::deriveCelestialSeed(
+                distance1,
+                distance2,
+                compareMessageNum
             );
-        }
 
-        else
+        const std::string compareEncoded =
+            cdp::encodeMessage(
+                coverText,
+                secretMessage,
+                compareSeed
+            );
+
+        if (cdp::decodeMessage(compareEncoded, compareSeed) != secretMessage)
         {
             std::cout
-                << "\nJITTER COMPARISON NOT RUN\n"
-                << "encoded_cover_msg1.txt and/or "
-                << "encoded_cover_msg2.txt is missing.\n";
+                << "\nFAILED: the messageNum "
+                << compareMessageNum
+                << " encoding did not decode correctly.\n";
+
+            allPassed = false;
+        }
+
+        if (!compareEncodings(
+                encodedCover,
+                compareEncoded,
+                messageNum,
+                compareMessageNum))
+        {
+            allPassed = false;
         }
 
 
@@ -487,6 +485,12 @@ int main()
         // ====================================================
 
         cdp::unloadAllKernels();
+
+        // Exit code 1 if any check failed, so scripts can tell.
+        if (!allPassed)
+        {
+            return 1;
+        }
     }
 
     catch (const std::exception& error)
