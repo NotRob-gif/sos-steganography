@@ -461,6 +461,9 @@ If confidentiality is added, the plan is to use established encryption rather th
 .
 ├── README.md
 ├── .gitignore
+├── .gitattributes
+├── cdp_core.h
+├── cdp_core.cpp
 ├── Main.cpp
 ├── CDP-Experiment.slnx
 ├── CDP-Experiment.vcxproj
@@ -473,6 +476,7 @@ If confidentiality is added, the plan is to use established encryption rather th
 ├── encoded_cover_msg2.txt
 │
 ├── testing-toolkit/
+│   ├── CDP-Toolkit.vcxproj
 │   ├── Main.cpp
 │   └── README.md
 │
@@ -484,6 +488,8 @@ If confidentiality is added, the plan is to use established encryption rather th
     └── synthetic-covers/
         └── 100 synthetic cover text files
 ```
+
+The CDP algorithm itself (celestial seed, eligible positions, embedding and extraction) lives in `cdp_core.h` / `cdp_core.cpp`. Both the Phase 1 program (`Main.cpp`) and the Phase 2 toolkit (`testing-toolkit/Main.cpp`) use this one shared copy, so the Phase 2 results test the same code that Phase 1 runs.
 
 Generated Phase 2 session folders are intentionally not committed.
 

@@ -84,34 +84,23 @@ C++20
 
 NASA/JPL CSPICE
 
-The source file is:
+The toolkit is the CDP-Toolkit project (testing-toolkit/CDP-Toolkit.vcxproj) in the main solution. It is built from:
 
-testing-toolkit/Main.cpp
+testing-toolkit/Main.cpp (experiment runner, statistics, CSV output)
 
-If creating a separate Visual Studio project for the toolkit:
+cdp_core.h / cdp_core.cpp in the repository root (the shared CDP algorithm, also used by the Phase 1 program)
 
-Create a C++ Console App.
+To build it:
 
-Add testing-toolkit/Main.cpp as the source file.
+Run setup_dependencies.bat once from the repository root.
 
-Set the platform to x64.
+Open CDP-Experiment.slnx in Visual Studio.
 
-Set the C++ language standard to C++20.
+Select the x64 platform and build the solution.
 
-Add the CSPICE include directory:
+Right-click CDP-Toolkit and choose Set as Startup Project to run it.
 
-<CDP repository>\cspice\include
-
-Add the CSPICE library directory:
-
-<CDP repository>\cspice\lib
-
-Add these linker dependencies:
-
-cspice.lib
-csupport.lib
-
-Build the project.
+When run from Visual Studio, the working directory is the repository root, so you can enter . at the folder prompt.
 
 The CSPICE folders are intentionally not committed to Git and should be created by the repository setup script.
 
