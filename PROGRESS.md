@@ -19,8 +19,8 @@ Working rules:
 
 ## Current status
 
-- **Milestone:** M1, portable algorithm v2 (next)
-- **Branch:** `main`
+- **Milestone:** M1, portable algorithm v2 (in progress)
+- **Branch:** `m1-portable-v2`
 - **Last tag:** `phase2-v1`
 
 ## Milestones
@@ -31,7 +31,7 @@ Working rules:
 - [x] Tagged `phase2-v1` on the merge commit.
 
 ### M1: portable algorithm v2 (#1, #2, #5, #14, #15). Branch `m1-portable-v2`, tag `v2.0`
-- [ ] Bounded draw `uniformBelow` (threshold `(0 - n) % n`) and Fisher-Yates shuffle replace `std::shuffle` and `uniform_int_distribution`.
+- [x] Bounded draw `uniformBelow` (threshold `(0 - n) % n`) and Fisher-Yates shuffle replace `std::shuffle` and `uniform_int_distribution`.
 - [ ] Integer seed derivation: `llround` km + SplitMix64.
 - [ ] Toolkit session generation uses `uniformBelow`.
 - [ ] CDP-Tests project with golden vectors (no kernels needed); `getPlanetDistance` moved to `cdp_celestial.cpp`.

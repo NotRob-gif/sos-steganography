@@ -1087,9 +1087,8 @@ private:
 
     void reshuffle()
     {
-        std::shuffle(
-            pairs.begin(),
-            pairs.end(),
+        cdp::fisherYatesShuffle(
+            pairs,
             rng
         );
 
@@ -1884,9 +1883,8 @@ int main()
             masterSeed
         );
 
-        std::shuffle(
-            covers.begin(),
-            covers.end(),
+        cdp::fisherYatesShuffle(
+            covers,
             rng
         );
 

@@ -34,6 +34,59 @@ namespace cdp
 
 
 // ============================================================
+// 0. PORTABLE BOUNDED RANDOM NUMBER (algorithm v2)
+// ============================================================
+//
+// Goal: a random whole number in [0, n) where every value is
+// exactly equally likely, computed the same way everywhere.
+//
+// The generator gives 64-bit numbers x in [0, 2^64).
+// "x % n" alone is slightly biased when 2^64 is not a multiple
+// of n: the smallest few remainders would come up one extra
+// time. The fix ("rejection sampling"):
+//
+//   threshold = 2^64 mod n
+//
+// Throw away (redraw) any x below threshold. The remaining
+// x values, from threshold up to 2^64 - 1, are a whole number
+// of copies of 0..n-1, so x % n is perfectly fair.
+//
+// 2^64 does not fit in a uint64_t, so we compute
+// "2^64 mod n" as (0 - n) % n. Unsigned arithmetic wraps
+// around, so 0 - n is 2^64 - n, and (2^64 - n) % n equals
+// 2^64 mod n.
+//
+// When n is a power of two, threshold is 0 and nothing is
+// ever thrown away.
+//
+std::uint64_t uniformBelow(
+    std::mt19937_64& rng,
+    std::uint64_t n
+)
+{
+    if (n == 0)
+    {
+        throw std::invalid_argument(
+            "uniformBelow: n must be at least 1."
+        );
+    }
+
+    const std::uint64_t threshold =
+        (std::uint64_t{0} - n) % n;
+
+    for (;;)
+    {
+        const std::uint64_t x = rng();
+
+        if (x >= threshold)
+        {
+            return x % n;
+        }
+    }
+}
+
+
+// ============================================================
 // 1. GET PLANET DISTANCE
 // ============================================================
 //
@@ -513,9 +566,8 @@ std::string encodeMessage(
     //
     std::mt19937_64 randomGenerator(seed);
 
-    std::shuffle(
-        positions.begin(),
-        positions.end(),
+    fisherYatesShuffle(
+        positions,
         randomGenerator
     );
 
@@ -577,9 +629,8 @@ std::string decodeMessage(
 
     std::mt19937_64 randomGenerator(seed);
 
-    std::shuffle(
-        positions.begin(),
-        positions.end(),
+    fisherYatesShuffle(
+        positions,
         randomGenerator
     );
 
