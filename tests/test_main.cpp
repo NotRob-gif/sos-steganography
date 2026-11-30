@@ -16,8 +16,10 @@
 
 #include "../cdp_cli.h"
 #include "../cdp_core.h"
+#include "../detector/cdp_detector.h"
 #include "golden_vectors.inc"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -355,6 +357,30 @@ static void testExtractBits()
     CHECK_THROWS(cdp::extractBits(encoded, 1, 100000));
 }
 
+static void testEncodeBits()
+{
+    const std::string cover = golden::COVER_SMALL;
+
+    // encodeBits with the header bits gives exactly encodeMessage's output.
+    const std::vector<int> withHeader = cdp::messageToBits(golden::ENCODE_MESSAGE);
+    CHECK(cdp::encodeBits(cover, withHeader, golden::ENCODE_SEED) == golden::COVER_SMALL_ENCODED);
+
+    // A raw frame (no header) round-trips through extractBits.
+    std::vector<int> frame;
+    std::mt19937_64 rng(42);
+
+    for (int i = 0; i < 250; ++i)
+    {
+        frame.push_back(static_cast<int>(rng() & 1));
+    }
+
+    const std::string encoded = cdp::encodeBits(cover, frame, 99);
+    CHECK(cdp::extractBits(encoded, 99, frame.size()) == frame);
+
+    // Too many bits for the cover throws.
+    CHECK_THROWS(cdp::encodeBits(cover, std::vector<int>(400, 1), 1));
+}
+
 // ============================================================
 // TESTS: COMMAND-LINE PARSER (cdp_cli.h)
 // ============================================================
@@ -439,6 +465,110 @@ static void testCapacityAndWrongSeed()
 }
 
 
+// ============================================================
+// TESTS: CDP-DETECTOR (detector/cdp_detector.cpp)
+// ============================================================
+
+static bool near(double a, double b)
+{
+    return std::fabs(a - b) < 1e-9;
+}
+
+static void testDetectorWordsAndFeatures()
+{
+    namespace det = cdp::detector;
+
+    const std::vector<std::string> words = det::extractWords("Don't stop, BOB! 'quoted' x2y");
+    const std::vector<std::string> expected = { "don't", "stop", "bob", "quoted", "x", "y" };
+    CHECK(words == expected);
+
+    det::Vocabulary vocabulary;
+    det::addToVocabulary(vocabulary, "bad deed quiet");
+
+    // "bdbd pq quiet qi": b=2, d=2, p=1, q=3. The q in "pq" and
+    // in "qi" is not followed by u; the q in "quiet" is.
+    const det::FeatureVector f1 = det::computeFeatures("bdbd pq quiet qi", vocabulary);
+    CHECK(near(f1[0], 0.5));                      // b / (b + d)
+    CHECK(near(f1[1], 1.0 / 4.0));                // p=1, q=3
+    CHECK(near(f1[3], 2.0 / 3.0));                // 2 of 3 q's not followed by u
+
+    // Equal b, d, p, q: entropy is exactly 2 bits.
+    const det::FeatureVector f2 = det::computeFeatures("bdpq", vocabulary);
+    CHECK(near(f2[4], 2.0));
+    CHECK(near(f2[2], 250.0));                    // 1 q in 4 letters = 250 per 1000
+
+    // Word features: "bab" -> "bad" and "beed" -> "deed" are one swap away.
+    const det::FeatureVector f3 = det::computeFeatures("bab beed deed xyz", vocabulary);
+    CHECK(near(f3[5], 3.0 / 4.0));                // bab, beed, xyz unknown
+    CHECK(near(f3[6], 2.0 / 4.0));                // bab, beed fixable by one swap
+
+    // Empty text gives all zeros, not a crash.
+    const det::FeatureVector f4 = det::computeFeatures("", vocabulary);
+    for (double value : f4)
+    {
+        CHECK(near(value, 0.0));
+    }
+}
+
+static void testDetectorModelAndMetrics()
+{
+    namespace det = cdp::detector;
+
+    // Separable toy set: feature 0 is high for "encoded" examples.
+    std::vector<det::FeatureVector> features;
+    std::vector<int> labels;
+
+    for (int i = 0; i < 40; ++i)
+    {
+        det::FeatureVector f{};
+        const bool encoded = i % 2 == 1;
+        f[0] = encoded ? 2.0 + 0.01 * i : 1.0 - 0.01 * i;
+        f[1] = 0.5;                                   // constant feature
+        features.push_back(f);
+        labels.push_back(encoded ? 1 : 0);
+    }
+
+    const det::Model model = det::train(features, labels);
+    std::vector<double> clean, encoded;
+
+    for (std::size_t i = 0; i < features.size(); ++i)
+    {
+        (labels[i] == 1 ? encoded : clean).push_back(det::score(model, features[i]));
+    }
+
+    CHECK(*std::max_element(clean.begin(), clean.end()) < 0.5);
+    CHECK(*std::min_element(encoded.begin(), encoded.end()) > 0.5);
+    CHECK(near(det::rocAuc(clean, encoded), 1.0));
+    CHECK(model.weight[0] > 0.0);
+    CHECK(near(model.weight[1], 0.0));                // constant feature is ignored
+
+    // Training needs both classes.
+    CHECK_THROWS(det::train(features, std::vector<int>(features.size(), 0)));
+
+    // AUC: identical scores count half.
+    CHECK(near(det::rocAuc({ 0.3, 0.3 }, { 0.3 }), 0.5));
+
+    // 1% false positives on 0..99: one clean score may lie above the threshold.
+    std::vector<double> scores;
+    for (int i = 0; i < 100; ++i) { scores.push_back(i); }
+    CHECK(near(det::thresholdForFalsePositiveRate(scores, 0.01), 98.0));
+
+    // Wilson interval for 0 of 30.
+    const auto interval = det::wilsonInterval(0, 30);
+    CHECK(near(interval[0], 0.0));
+    CHECK(interval[1] > 0.11 && interval[1] < 0.12);
+
+    // Save and load.
+    det::Model saved = model;
+    saved.threshold = 0.7;
+    const det::Model loaded = det::modelFromText(det::modelToText(saved));
+    CHECK(near(loaded.threshold, 0.7));
+    CHECK(near(loaded.bias, saved.bias));
+    CHECK(near(loaded.weight[0], saved.weight[0]));
+    CHECK(near(loaded.mean[0], saved.mean[0]));
+}
+
+
 // The CSPICE tests (test_spice.cpp) are only compiled into the
 // Visual Studio project, which links CSPICE.
 #ifdef CDP_WITH_SPICE
@@ -467,8 +597,11 @@ int main()
     runTest("encoding keeps positions, case and other bytes", testEncodeProperties);
     runTest("LF and CRLF covers decode identically", testLineEndingsDoNotMatter);
     runTest("extractBits reads the raw payload bits", testExtractBits);
+    runTest("encodeBits embeds raw frames", testEncodeBits);
     runTest("capacity limit and wrong seed", testCapacityAndWrongSeed);
     runTest("command-line parser", testCliParser);
+    runTest("detector: words and features", testDetectorWordsAndFeatures);
+    runTest("detector: logistic regression and metrics", testDetectorModelAndMetrics);
 
 #ifdef CDP_WITH_SPICE
     runSpiceTests();

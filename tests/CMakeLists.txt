@@ -16,6 +16,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(cdp_tests
     test_main.cpp
     ../cdp_core.cpp
+    ../detector/cdp_detector.cpp
 )
 
 if(MSVC)
