@@ -7,6 +7,7 @@
 #include <vector>
 #include <stdexcept>
 #include "cdp_core.h"
+#include "cdp_celestial.h"
 
 // ============================================================
 // CSPICE SETUP

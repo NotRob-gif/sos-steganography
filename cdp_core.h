@@ -78,12 +78,9 @@ namespace cdp
     // CELESTIAL SEED
     // --------------------------------------------------------
     //
-    // getPlanetDistance needs the SPICE kernels to be loaded
-    // with furnsh_c() first.
+    // The planet distances come from cdp::getPlanetDistance in
+    // cdp_celestial.h (the only part that needs CSPICE).
     //
-    // CSPICE's SpiceDouble is just another name for double.
-    //
-    double getPlanetDistance(const char* target, double et);
 
     // Rounds a distance in km to the nearest whole km.
     // Throws if the value cannot be a planet distance.

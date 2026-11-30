@@ -17,6 +17,7 @@
 #include <limits>
 #include <ctime>
 #include "../cdp_core.h"
+#include "../cdp_celestial.h"
 
 extern "C"
 {

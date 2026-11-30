@@ -7,6 +7,10 @@
 //   Main.cpp                  (Phase 1 proof of concept)
 //   testing-toolkit/Main.cpp  (Phase 2 batch experiments)
 //
+// This file is plain, portable C++: it does not use CSPICE, so
+// the CDP-Tests project can build it without any kernels.
+// The CSPICE part lives in cdp_celestial.cpp.
+//
 // Keep this file free of std::cout. Callers decide what to print.
 //
 
@@ -19,13 +23,6 @@
 #include <iterator>
 #include <random>
 #include <stdexcept>
-
-// CSPICE is written in C.
-// extern "C" allows our C++ code to call CSPICE functions.
-extern "C"
-{
-#include "SpiceUsr.h"
-}
 
 namespace fs = std::filesystem;
 
@@ -87,39 +84,7 @@ std::uint64_t uniformBelow(
 
 
 // ============================================================
-// 1. GET PLANET DISTANCE
-// ============================================================
-//
-// CSPICE gives us the X/Y/Z position of a planet relative
-// to Earth.
-//
-// vnorm_c() converts that X/Y/Z vector into one straight-line
-// distance in kilometers.
-//
-double getPlanetDistance(
-    const char* target,
-    double et
-)
-{
-    SpiceDouble position[3];
-    SpiceDouble lightTime;
-
-    spkpos_c(
-        target,
-        et,
-        "J2000",
-        "NONE",
-        "EARTH",
-        position,
-        &lightTime
-    );
-
-    return vnorm_c(position);
-}
-
-
-// ============================================================
-// 2. ROUND A DISTANCE TO WHOLE KILOMETRES (algorithm v2)
+// 1. ROUND A DISTANCE TO WHOLE KILOMETRES (algorithm v2)
 // ============================================================
 //
 // CSPICE returns distances as double values such as
@@ -162,7 +127,7 @@ std::int64_t roundDistanceKm(
 
 
 // ============================================================
-// 3. SPLITMIX64 MIXER
+// 2. SPLITMIX64 MIXER
 // ============================================================
 //
 // SplitMix64 is a small, published, fully specified function
@@ -193,7 +158,7 @@ std::uint64_t splitmix64(
 
 
 // ============================================================
-// 4. CELESTIAL SEED (algorithm v2)
+// 3. CELESTIAL SEED (algorithm v2)
 // ============================================================
 //
 // Inputs:
@@ -253,7 +218,7 @@ std::uint64_t deriveCelestialSeed(
 
 
 // ============================================================
-// 5. READ TEXT FILE
+// 4. READ TEXT FILE
 // ============================================================
 //
 // Reads an entire text file into one std::string.
@@ -284,7 +249,7 @@ std::string readTextFile(const fs::path& path)
 
 
 // ============================================================
-// 6. WRITE TEXT FILE
+// 5. WRITE TEXT FILE
 // ============================================================
 //
 // Used to create:
@@ -314,7 +279,7 @@ void writeTextFile(
 
 
 // ============================================================
-// 7. CHECK IF CHARACTER CAN HOLD A CDP BIT
+// 6. CHECK IF CHARACTER CAN HOLD A CDP BIT
 // ============================================================
 //
 // Current experimental letter pairs:
@@ -344,7 +309,7 @@ bool isEligibleCharacter(char character)
 
 
 // ============================================================
-// 8. FIND ALL ELIGIBLE POSITIONS
+// 7. FIND ALL ELIGIBLE POSITIONS
 // ============================================================
 //
 // Goes through cover.txt and records the location of every:
@@ -383,7 +348,7 @@ std::vector<std::size_t> findEligiblePositions(
 
 
 // ============================================================
-// 9. CONVERT SECRET MESSAGE INTO BITS
+// 8. CONVERT SECRET MESSAGE INTO BITS
 // ============================================================
 //
 // Format:
@@ -439,7 +404,7 @@ std::vector<int> messageToBits(
 
 
 // ============================================================
-// 10. WRITE ONE HIDDEN BIT INTO A CHARACTER
+// 9. WRITE ONE HIDDEN BIT INTO A CHARACTER
 // ============================================================
 //
 // Mapping:
@@ -515,7 +480,7 @@ char writeBit(
 
 
 // ============================================================
-// 11. READ ONE HIDDEN BIT
+// 10. READ ONE HIDDEN BIT
 // ============================================================
 //
 // Reverse mapping:
@@ -558,7 +523,7 @@ int readBit(char character)
 
 
 // ============================================================
-// 12. ENCODE MESSAGE INTO COVER TEXT
+// 11. ENCODE MESSAGE INTO COVER TEXT
 // ============================================================
 //
 // PROCESS:
@@ -639,7 +604,7 @@ std::string encodeMessage(
 
 
 // ============================================================
-// 13. DECODE MESSAGE FROM COVER TEXT
+// 12. DECODE MESSAGE FROM COVER TEXT
 // ============================================================
 //
 // Receiver recreates the SAME shuffled position order using

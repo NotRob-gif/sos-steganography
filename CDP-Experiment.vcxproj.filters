@@ -21,9 +21,15 @@
     <ClCompile Include="cdp_core.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="cdp_celestial.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="cdp_core.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cdp_celestial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
