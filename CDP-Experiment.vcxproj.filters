@@ -32,5 +32,8 @@
     <ClInclude Include="cdp_celestial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="cdp_cli.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

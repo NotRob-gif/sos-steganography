@@ -14,6 +14,7 @@
 // The tiny CHECK macros below are the whole "test framework".
 //
 
+#include "../cdp_cli.h"
 #include "../cdp_core.h"
 #include "golden_vectors.inc"
 
@@ -354,6 +355,65 @@ static void testExtractBits()
     CHECK_THROWS(cdp::extractBits(encoded, 1, 100000));
 }
 
+// ============================================================
+// TESTS: COMMAND-LINE PARSER (cdp_cli.h)
+// ============================================================
+
+static void testCliParser()
+{
+    const std::vector<std::string> allowed = { "date", "message-num", "planets" };
+
+    // Both forms, plus --help.
+    {
+        const char* argv[] = { "prog", "--message-num", "5", "--date=2026 SEP 12 12:00:00 UTC", "--help" };
+        const cdp::cli::Options o = cdp::cli::parse(5, argv, allowed);
+
+        CHECK(o.help);
+        CHECK(cdp::cli::getUint64(o, "message-num", 2) == 5);
+        CHECK(cdp::cli::getString(o, "date", "") == "2026 SEP 12 12:00:00 UTC");
+        CHECK(!cdp::cli::has(o, "planets"));
+        CHECK(cdp::cli::getString(o, "planets", "DEFAULT") == "DEFAULT");
+    }
+
+    // No arguments at all.
+    {
+        const char* argv[] = { "prog" };
+        const cdp::cli::Options o = cdp::cli::parse(1, argv, allowed);
+        CHECK(o.values.empty());
+        CHECK(!o.help);
+    }
+
+    // Errors: unknown option, missing value, repeated option, bare word.
+    {
+        const char* unknown[] = { "prog", "--mesage-num", "5" };
+        const char* missing[] = { "prog", "--date" };
+        const char* twice[] = { "prog", "--date", "a", "--date", "b" };
+        const char* bare[] = { "prog", "five" };
+        CHECK_THROWS(cdp::cli::parse(3, unknown, allowed));
+        CHECK_THROWS(cdp::cli::parse(2, missing, allowed));
+        CHECK_THROWS(cdp::cli::parse(5, twice, allowed));
+        CHECK_THROWS(cdp::cli::parse(2, bare, allowed));
+    }
+
+    // Numbers: full uint64 range, nothing else.
+    CHECK(cdp::cli::parseUint64("0", "n") == 0);
+    CHECK(cdp::cli::parseUint64("18446744073709551615", "n") == UINT64_MAX);
+    CHECK_THROWS(cdp::cli::parseUint64("18446744073709551616", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64("-1", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64("1.5", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64(" 7", "n"));
+    CHECK_THROWS(cdp::cli::parseUint64("", "n"));
+
+    // Lists.
+    const std::vector<std::string> pair =
+        cdp::cli::splitList(" MARS BARYCENTER , JUPITER BARYCENTER ", ',');
+    CHECK(pair.size() == 2);
+    CHECK(pair[0] == "MARS BARYCENTER");
+    CHECK(pair[1] == "JUPITER BARYCENTER");
+    CHECK(cdp::cli::splitList("A,", ',').size() == 2);
+    CHECK(cdp::cli::splitList("A,", ',')[1].empty());
+}
+
 static void testCapacityAndWrongSeed()
 {
     const std::string cover = golden::COVER_SMALL;
@@ -408,6 +468,7 @@ int main()
     runTest("LF and CRLF covers decode identically", testLineEndingsDoNotMatter);
     runTest("extractBits reads the raw payload bits", testExtractBits);
     runTest("capacity limit and wrong seed", testCapacityAndWrongSeed);
+    runTest("command-line parser", testCliParser);
 
 #ifdef CDP_WITH_SPICE
     runSpiceTests();

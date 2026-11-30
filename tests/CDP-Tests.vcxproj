@@ -94,6 +94,7 @@
   <ItemGroup>
     <ClInclude Include="..\cdp_core.h" />
     <ClInclude Include="..\cdp_celestial.h" />
+    <ClInclude Include="..\cdp_cli.h" />
     <ClInclude Include="golden_vectors.inc" />
   </ItemGroup>
   <ItemGroup>

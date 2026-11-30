@@ -16,6 +16,7 @@
 #include <numeric>
 #include <limits>
 #include <ctime>
+#include "../cdp_cli.h"
 #include "../cdp_core.h"
 
 // All CSPICE calls go through cdp_celestial, which turns SPICE
@@ -1916,42 +1917,118 @@ void writeSummary(
 
 
 // ============================================================
+// COMMAND-LINE HELP
+// ============================================================
+
+void printHelp()
+{
+    std::cout
+        << "CDP-Toolkit: Phase 2 batch experiments\n"
+        << "\n"
+        << "Run with no options to be asked for each setting, or give:\n"
+        << "  --project FOLDER   CDP folder with dataset/synthetic-covers and kernels/ (default .)\n"
+        << "  --runs N           Runs per cover, 1-20 (default 5)\n"
+        << "  --seed N           Master random seed; 0 = new random session (default 0)\n"
+        << "  --out FOLDER       Where session folders go (default <project>/toolkit_results)\n"
+        << "  --help             Show this help\n"
+        << "\n"
+        << "Example (reproduces the published Phase 2 session):\n"
+        << "  CDP-Toolkit.exe --project . --runs 5 --seed 2672600482584227309\n"
+        << "\n"
+        << "Exit code 0 = every experiment ran and passed every check.\n";
+}
+
+// Prints a prompt and reads one line from the keyboard.
+std::string askLine(const std::string& prompt)
+{
+    std::cout << prompt;
+
+    std::string line;
+    std::getline(std::cin, line);
+
+    return line;
+}
+
+// Removes spaces and tabs at both ends of a typed answer.
+std::string trimSpaces(const std::string& text)
+{
+    const std::size_t first = text.find_first_not_of(" \t\r\n");
+
+    if (first == std::string::npos)
+    {
+        return "";
+    }
+
+    const std::size_t last = text.find_last_not_of(" \t\r\n");
+
+    return text.substr(first, last - first + 1);
+}
+
+
+// ============================================================
 // MAIN PROGRAM
 // ============================================================
 
-int main()
+int main(int argc, char* argv[])
 {
     try
     {
+        // ----------------------------------------------------
+        // COMMAND-LINE OPTIONS
+        // ----------------------------------------------------
+        //
+        // With no options at all, the toolkit asks for each
+        // setting (the original interactive behaviour).
+        //
+        const cdp::cli::Options options =
+            cdp::cli::parse(
+                argc,
+                argv,
+                { "project", "runs", "seed", "out" }
+            );
+
+        if (options.help)
+        {
+            printHelp();
+            return 0;
+        }
+
+        const bool interactive = (argc == 1);
+
         std::cout
             << "CDP TESTING & DETECTION TOOLKIT\n"
-            << "VERSION 0.3 - 100 COVER BATCH RUNNER\n"
+            << "VERSION 0.4 - 100 COVER BATCH RUNNER\n"
             << "==========================================\n\n";
 
         // ----------------------------------------------------
-        // ASK FOR THE ORIGINAL CDP PROJECT FOLDER
+        // PROJECT FOLDER
         // ----------------------------------------------------
-
-        std::cout
-            << "Enter your ORIGINAL CDP project folder.\n"
-            << "\n"
-            << "It must contain:\n"
-            << "  dataset/synthetic-covers/\n"
-            << "  kernels/naif0012.tls\n"
-            << "  kernels/de440.bsp\n"
-            << "\n"
-            << "Paste folder path here:\n> ";
 
         std::string projectInput;
 
-        std::getline(
-            std::cin,
-            projectInput
-        );
+        if (interactive)
+        {
+            projectInput =
+                askLine(
+                    "Enter your ORIGINAL CDP project folder.\n"
+                    "\n"
+                    "It must contain:\n"
+                    "  dataset/synthetic-covers/\n"
+                    "  kernels/naif0012.tls\n"
+                    "  kernels/de440.bsp\n"
+                    "\n"
+                    "Paste folder path here:\n> "
+                );
+        }
+        else
+        {
+            projectInput =
+                cdp::cli::getString(options, "project", ".");
+        }
 
         projectInput =
             removeQuotes(
-                projectInput
+                trimSpaces(projectInput)
             );
 
         if (projectInput.empty())
@@ -2049,25 +2126,28 @@ int main()
         // RUNS PER COVER
         // ----------------------------------------------------
 
-        std::cout
-            << "\nRuns per cover [default 5, range 1-20]:\n> ";
-
-        std::string runsInput;
-
-        std::getline(
-            std::cin,
-            runsInput
-        );
-
         std::size_t runsPerCover = 5;
 
-        if (!runsInput.empty())
+        if (interactive)
+        {
+            const std::string runsInput =
+                trimSpaces(
+                    askLine("\nRuns per cover [default 5, range 1-20]:\n> ")
+                );
+
+            if (!runsInput.empty())
+            {
+                runsPerCover =
+                    static_cast<std::size_t>(
+                        cdp::cli::parseUint64(runsInput, "runs")
+                    );
+            }
+        }
+        else
         {
             runsPerCover =
                 static_cast<std::size_t>(
-                    std::stoul(
-                        runsInput
-                    )
+                    cdp::cli::getUint64(options, "runs", 5)
                 );
         }
 
@@ -2094,31 +2174,29 @@ int main()
         // MASTER RANDOM SEED
         // ----------------------------------------------------
 
-        std::cout
-            << "\nMaster random seed [0 = create a new random session]:\n> ";
-
-        std::string seedInput;
-
-        std::getline(
-            std::cin,
-            seedInput
-        );
-
         std::uint64_t masterSeed = 0;
 
-        if (
-            !seedInput.empty() &&
-            seedInput != "0"
-        )
+        if (interactive)
         {
-            masterSeed =
-                static_cast<std::uint64_t>(
-                    std::stoull(
-                        seedInput
-                    )
+            const std::string seedInput =
+                trimSpaces(
+                    askLine("\nMaster random seed [0 = create a new random session]:\n> ")
                 );
+
+            if (!seedInput.empty())
+            {
+                masterSeed =
+                    cdp::cli::parseUint64(seedInput, "seed");
+            }
         }
         else
+        {
+            masterSeed =
+                cdp::cli::getUint64(options, "seed", 0);
+        }
+
+        // 0 means "make up a new random session".
+        if (masterSeed == 0)
         {
             std::random_device device;
 
@@ -2164,9 +2242,13 @@ int main()
         // CREATE UNIQUE SESSION OUTPUT FOLDER
         // ----------------------------------------------------
 
+        const std::string outOption =
+            cdp::cli::getString(options, "out", "");
+
         const fs::path resultsRoot =
-            projectFolder /
-            "toolkit_results";
+            outOption.empty()
+            ? projectFolder / "toolkit_results"
+            : fs::path(outOption);
 
         fs::create_directories(
             resultsRoot

@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <stdexcept>
+#include "cdp_cli.h"
 #include "cdp_core.h"
 
 // All CSPICE calls go through cdp_celestial, which turns SPICE
@@ -114,15 +115,104 @@ bool compareEncodings(
 
 
 // ============================================================
+// COMMAND-LINE OPTIONS
+// ============================================================
+//
+// Every option has a default, so running the program with no
+// options reproduces the original Phase 1 experiment.
+//
+const char* const DEFAULT_DATE = "2026 SEP 12 12:00:00 UTC";
+const char* const DEFAULT_PLANETS = "MARS BARYCENTER,JUPITER BARYCENTER";
+const std::uint64_t DEFAULT_MESSAGE_NUM = 2;
+const std::uint64_t DEFAULT_COMPARE_WITH = 1;
+const char* const DEFAULT_MESSAGE_FILE = "secret.txt";
+const char* const DEFAULT_COVER_FILE = "cover.txt";
+const char* const DEFAULT_KERNELS = "kernels";
+
+void printHelp()
+{
+    std::cout
+        << "CDP-Experiment: Phase 1 celestial seed + dyslexic jitter demo\n"
+        << "\n"
+        << "Options (all optional):\n"
+        << "  --date \"UTC\"           Date and time for the planet distances\n"
+        << "                         (default \"" << DEFAULT_DATE << "\")\n"
+        << "  --planets \"A,B\"        Two SPICE body names, comma separated\n"
+        << "                         (default \"" << DEFAULT_PLANETS << "\")\n"
+        << "  --message-num N        Message number for the main encoding (default "
+        << DEFAULT_MESSAGE_NUM << ")\n"
+        << "  --compare-with N       Second message number for the jitter check (default "
+        << DEFAULT_COMPARE_WITH << ")\n"
+        << "  --message-file PATH    Hidden message, 250-500 characters (default "
+        << DEFAULT_MESSAGE_FILE << ")\n"
+        << "  --cover PATH           Cover text (default " << DEFAULT_COVER_FILE << ")\n"
+        << "  --kernels FOLDER       Folder with naif0012.tls and de440.bsp (default "
+        << DEFAULT_KERNELS << ")\n"
+        << "  --help                 Show this help\n"
+        << "\n"
+        << "Writes encoded_cover.txt and recovered.txt. Exit code 0 = all checks passed.\n";
+}
+
+
+// ============================================================
 // MAIN PROGRAM
 // ============================================================
 //
 // THERE SHOULD ONLY BE ONE int main() IN THIS FILE.
 //
-int main()
+int main(int argc, char* argv[])
 {
     try
     {
+        // ====================================================
+        // READ COMMAND-LINE OPTIONS
+        // ====================================================
+
+        const cdp::cli::Options options =
+            cdp::cli::parse(
+                argc,
+                argv,
+                {
+                    "date", "planets", "message-num", "compare-with",
+                    "message-file", "cover", "kernels"
+                }
+            );
+
+        if (options.help)
+        {
+            printHelp();
+            return 0;
+        }
+
+        const std::string utcDate =
+            cdp::cli::getString(options, "date", DEFAULT_DATE);
+
+        const std::vector<std::string> planets =
+            cdp::cli::splitList(
+                cdp::cli::getString(options, "planets", DEFAULT_PLANETS),
+                ','
+            );
+
+        if (planets.size() != 2 || planets[0].empty() || planets[1].empty())
+        {
+            throw std::invalid_argument(
+                "--planets needs exactly two body names separated by a comma."
+            );
+        }
+
+        const std::string messageFile =
+            cdp::cli::getString(options, "message-file", DEFAULT_MESSAGE_FILE);
+
+        const std::string coverFile =
+            cdp::cli::getString(options, "cover", DEFAULT_COVER_FILE);
+
+        const std::string kernelsFolder =
+            cdp::cli::getString(options, "kernels", DEFAULT_KERNELS);
+
+        const std::string leapSecondsKernel = kernelsFolder + "/naif0012.tls";
+        const std::string ephemerisKernel = kernelsFolder + "/de440.bsp";
+
+
         std::cout
             << "CDP CELESTIAL SEED + DYSLEXIC JITTER TEST\n"
             << "====================================\n\n";
@@ -138,12 +228,12 @@ int main()
         // after cloning/downloading the repository.
         //
         if (
-            !std::filesystem::exists("kernels/naif0012.tls") ||
-            !std::filesystem::exists("kernels/de440.bsp")
+            !std::filesystem::exists(leapSecondsKernel) ||
+            !std::filesystem::exists(ephemerisKernel)
         )
         {
             throw std::runtime_error(
-                "Required SPICE kernels are missing. "
+                "Required SPICE kernels are missing in " + kernelsFolder + ". "
                 "Run setup_dependencies.bat, then build again."
             );
         }
@@ -158,11 +248,11 @@ int main()
         cdp::initSpiceErrors();
 
         cdp::loadKernel(
-            "kernels/naif0012.tls"
+            leapSecondsKernel
         );
 
         cdp::loadKernel(
-            "kernels/de440.bsp"
+            ephemerisKernel
         );
 
 
@@ -172,7 +262,7 @@ int main()
 
         double et =
             cdp::utcToEt(
-                "2026 SEP 12 12:00:00 UTC"
+                utcDate
             );
 
 
@@ -180,23 +270,23 @@ int main()
         // CELESTIAL PLANET PAIR
         // ====================================================
 
-        const char* planet1 =
-            "MARS BARYCENTER";
+        const std::string planet1 =
+            planets[0];
 
-        const char* planet2 =
-            "JUPITER BARYCENTER";
+        const std::string planet2 =
+            planets[1];
 
 
         double distance1 =
             cdp::getPlanetDistance(
-                planet1,
+                planet1.c_str(),
                 et
             );
 
 
         double distance2 =
             cdp::getPlanetDistance(
-                planet2,
+                planet2.c_str(),
                 et
             );
 
@@ -205,11 +295,20 @@ int main()
         // MESSAGE NUMBER
         // ====================================================
         //
-        std::uint64_t messageNum = 2;
+        std::uint64_t messageNum =
+            cdp::cli::getUint64(options, "message-num", DEFAULT_MESSAGE_NUM);
 
         // The jitter check encodes the same message a second
         // time with this message number and compares the two.
-        std::uint64_t compareMessageNum = 1;
+        std::uint64_t compareMessageNum =
+            cdp::cli::getUint64(options, "compare-with", DEFAULT_COMPARE_WITH);
+
+        if (compareMessageNum == messageNum)
+        {
+            throw std::invalid_argument(
+                "--compare-with must be different from --message-num."
+            );
+        }
 
 
         // ====================================================
@@ -268,7 +367,7 @@ int main()
 
         std::string secretMessage =
             cdp::readTextFile(
-                "secret.txt"
+                messageFile
             );
 
 
@@ -295,7 +394,7 @@ int main()
             )
         {
             throw std::runtime_error(
-                "secret.txt must contain between "
+                messageFile + " must contain between "
                 "250 and 500 characters."
             );
         }
@@ -307,7 +406,7 @@ int main()
 
         std::string coverText =
             cdp::readTextFile(
-                "cover.txt"
+                coverFile
             );
 
 
@@ -422,7 +521,7 @@ int main()
             std::cout
                 << "SUCCESS\n"
                 << "Recovered message matches "
-                << "secret.txt exactly.\n";
+                << messageFile << " exactly.\n";
         }
 
         else
@@ -430,7 +529,7 @@ int main()
             std::cout
                 << "FAILED\n"
                 << "Recovered message does not match "
-                << "secret.txt.\n";
+                << messageFile << ".\n";
 
             allPassed = false;
         }
