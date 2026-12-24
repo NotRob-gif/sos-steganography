@@ -2,7 +2,7 @@
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
 
-SOS is a C++20 research project that hides data in ordinary text by swapping look-alike letters, then measures how easily that hidden data can be detected. It includes the encoder and decoder, a 500-experiment test harness, and a statistical detector built to break the method.
+SOS is a C++ research project that hides data in ordinary text by swapping look-alike letters, then measures how easily that hidden data can be detected. It includes the encoder and decoder, a 500-experiment test harness, and a statistical detector built to break the method.
 
 **The main finding:** the hiding method works reliably, but it is not stealthy. The detector caught every encoded text it was tested on, down to a 16-byte payload that changed 0.08% of the characters.
 
