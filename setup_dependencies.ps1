@@ -16,7 +16,7 @@ $ErrorActionPreference = "Stop"
 # If NAIF publishes a new version of a file, the hash check fails
 # on purpose. Updating a pin is a deliberate change: update the
 # hash below, rerun the tests and the Phase 2 experiments, and
-# record it in PROGRESS.md.
+# record it in docs/TECHNICAL_NOTES.md.
 # ============================================================
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path

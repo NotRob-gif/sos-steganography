@@ -272,6 +272,18 @@ void writeTextFile(
         text.data(),
         static_cast<std::streamsize>(text.size())
     );
+
+    // Opening the file is not enough: a full disk only shows up
+    // when the data is really written. close() forces that, so
+    // a lost file is reported instead of passing silently.
+    file.close();
+
+    if (!file)
+    {
+        throw std::runtime_error(
+            "Could not write file: " + path.string()
+        );
+    }
 }
 
 
