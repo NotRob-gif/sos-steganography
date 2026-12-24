@@ -112,4 +112,4 @@ SOS was previously named CDP, so the source files and programs still use the `cd
 
 Planetary data comes from the [NASA/JPL NAIF SPICE toolkit](https://naif.jpl.nasa.gov/naif/) and the DE440 ephemeris. The book excerpts come from public-domain works.
 
-Made by Jacob Borton with assistance from Claude.
+**Author:** Jacob Borton | **AI tools:** Claude
